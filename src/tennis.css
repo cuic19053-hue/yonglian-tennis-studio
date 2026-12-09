@@ -182,3 +182,7 @@ legend { font-size: 12px; font-weight: 650; margin: 0 0 8px; padding: 0; }
   .settings .sliders output { order:3; text-align:right; }
   .settings .frame-head { flex-wrap:wrap; }
 }
+
+.workspace-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:12px; font-size:13px; color:var(--muted); }
+.workspace-bar button,.workspace-bar select { padding:6px 10px; }
+.workspace-bar label,.workspace-bar select { max-width:100%; min-width:0; }

@@ -3,3 +3,5 @@ node_modules/
 npm-debug.log*
 playwright-report/
 test-results/
+.workspace-data/
+.wrangler/

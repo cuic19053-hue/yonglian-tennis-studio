@@ -1,3 +1,4 @@
+import { handleWorkspace } from "./backend/local.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
@@ -17,6 +18,7 @@ export function createStudioServer({ dev = false } = {}) {
   return createServer(async (req, res) => {
     try {
       const path = new URL(req.url, "http://localhost").pathname;
+      if (path.startsWith("/api/workspaces/")) return await handleWorkspace(req, res);
       if (path === "/api/tennis-review") return await handleTennisReview(req, res);
       if (req.method !== "GET" && req.method !== "HEAD") {
         res.writeHead(405, { Allow: "GET, HEAD" });
@@ -27,7 +29,7 @@ export function createStudioServer({ dev = false } = {}) {
         resource = dev ? "studio.html" : "index.html";
       } else if (/^\/vision-pose\/[a-zA-Z0-9][\w.-]*$/.test(path) || path === "/SOURCES.md") {
         resource = path.slice(1);
-      } else if (dev && /^\/src\/(?:tennis[\w-]*\.(?:js|css)|assets\/tennis-[\w-]+\.jpg)$/.test(path)) {
+      } else if (dev && /^\/src\/(?:workspace-store\.js|tennis[\w-]*\.(?:js|css)|assets\/tennis-[\w-]+\.jpg)$/.test(path)) {
         resource = path.slice(1);
       } else {
         res.writeHead(404);

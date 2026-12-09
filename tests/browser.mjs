@@ -3,20 +3,30 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 import { createStudioServer } from "../server.mjs";
 
-let server, browser, entry;
+let server, browser, entry, testDatabase;
 const localChrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const isLoopback = url => ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
 const configured = process.env.TEST_URL ? new URL(process.env.TEST_URL) : null;
+
+const pagesOrigin = "https://cuic19053-hue.github.io";
+const recordsOrigin = "https://yl-tennis-records.cuic19053.workers.dev";
+const workspacePath = "/api/workspaces/tennis-studio/";
+const workspaceOrigin = url => url.origin === pagesOrigin ? recordsOrigin : url.origin;
 
 before(async () => {
   if (configured) {
     entry = new URL(configured);
   } else {
+    testDatabase = await mkdtemp(join(tmpdir(), "mt02-browser-"));
+    process.env.WORKSPACE_DATA_DIR = testDatabase;
     server = createStudioServer();
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
@@ -37,9 +47,10 @@ before(async () => {
 after(async () => {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
+  if (testDatabase) await rm(testDatabase, {recursive:true, force:true});
 });
 
-async function openStudio(t, url = entry, mobile = false) {
+async function openStudio(t, url = entry, {mobile = false, configure, offlineWorkspace = Boolean(configured)} = {}) {
   const context = await browser.newContext({
     viewport: mobile ? { width: 375, height: 812 } : { width: 1280, height: 900 },
     isMobile: mobile, hasTouch: mobile, serviceWorkers: "block",
@@ -49,7 +60,14 @@ async function openStudio(t, url = entry, mobile = false) {
     const req = route.request(), target = new URL(req.url());
     if (["http:", "https:"].includes(target.protocol)) {
       const native = isLoopback(url) && target.pathname === "/api/tennis-review" && req.method() === "POST";
-      if (target.origin !== url.origin || (!["GET", "HEAD"].includes(req.method()) && !native)) {
+      const workspace = target.pathname.startsWith(workspacePath);
+      if (workspace && target.origin === workspaceOrigin(url) && ["GET", "POST", "OPTIONS"].includes(req.method())) {
+        if (offlineWorkspace) {
+          return route.fulfill({status:503, headers:{"Access-Control-Allow-Origin":url.origin}, json:{error:"验收期间工作区离线"}});
+        }
+        return route.continue();
+      }
+      if (workspace || target.origin !== url.origin || (!["GET", "HEAD"].includes(req.method()) && !native)) {
         errors.push("Unexpected request: " + req.method() + " " + target.origin + target.pathname);
         return route.abort();
       }
@@ -60,13 +78,14 @@ async function openStudio(t, url = entry, mobile = false) {
     await context.close();
     assert.deepEqual(errors, [], "Unexpected network requests or uncaught script errors");
   });
+  if (configure) await configure(context);
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
-  page.setDefaultTimeout(20_000);
+  page.setDefaultTimeout(configured && !offlineWorkspace ? 60_000 : 20_000);
   const response = await page.goto(url.href);
   assert.ok(response?.ok(), `Studio returned HTTP ${response?.status()} at ${url.href}`);
   assert.equal(new URL(page.url()).pathname, url.pathname);
-  await page.locator("#export-poster:enabled").waitFor();
+  await page.locator("#export-poster:enabled").waitFor({state:"attached"});
   return page;
 }
 
@@ -122,7 +141,7 @@ test("independent root, licensed serve and forehand references, poster and revie
 });
 
 test("mobile authorized upload, credit in PNG and JSON, human marker and decision resets", async t => {
-  const page = await openStudio(t, entry, true);
+  const page = await openStudio(t, entry, {mobile:true});
   // Re-upload only the bundled CC BY reference. Never read a personal photo.
   const reference = await page.locator("#source-image").evaluate(async img => {
     const blob = await (await fetch(img.currentSrc || img.src)).blob();
@@ -312,4 +331,233 @@ test("framing keeps preview, exported PNG, original coordinates and review cover
   assert.equal(portrait.review.markers.length,0);
   assert.ok(portrait.poster.framing.zoom < 1);
   assert.match(await page.locator("#coverage").innerText(), /完整入画/);
+});
+
+async function openWorkspaceStudio(t) {
+  const dev = createStudioServer({dev:true});
+  dev.listen(0, "127.0.0.1");
+  await once(dev, "listening");
+  t.after(() => new Promise(resolve => dev.close(resolve)));
+  return openStudio(t, new URL("http://127.0.0.1:" + dev.address().port + "/"), {
+    configure:context => context.route("**/src/workspace-store.js", route => route.fulfill({
+      path:new URL("./tennis-store-fixture.mjs", import.meta.url).pathname, contentType:"text/javascript",
+    })),
+  });
+}
+
+async function testPhoto(page, name) {
+  // Use browser-encoded pixels so the test needs no private photo or remote asset.
+  const bytes = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(95, 80);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#126535"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return Array.from(new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer()));
+  });
+  await page.locator("#photo-upload").setInputFiles({name, mimeType:"image/png", buffer:Buffer.from(bytes)});
+  await page.waitForFunction(name => document.querySelector("#photo-label").textContent === name, name);
+  return bytes;
+}
+
+async function reloadStudio(page) {
+  await page.reload();
+  await page.locator("#export-poster:enabled").waitFor({state:"attached"});
+}
+
+test("MT02 resumes the original, composition, pose evidence and human review without a restore write", async t => {
+  const page = await openWorkspaceStudio(t);
+  assert.match(await page.locator("#storage-info").innerText(), /原照片.*制片进度.*本项目数据库/);
+  assert.equal(await page.evaluate(() => fixture.versions.length), 0);
+  const bytes = await testPhoto(page, "双打.png");
+  await page.fill("#upload-credit", "摄影 陈 · 授权");
+  await page.fill("#event-title", "周末双打");
+  await page.fill("#event-date", "2026-12-07");
+  await page.click('[data-palette="night"]');
+  await page.click("#adjust-frame");
+  await page.locator("#frame-zoom").press("End");
+  await page.locator("#frame-x").press("Home");
+  await page.locator("#frame-y").press("End");
+  await page.route("**/api/tennis-review", route => route.fulfill({
+    json:{people:[{joints:[{name:"nose", x:.5, y:.4, confidence:.96}]}]},
+  }));
+  await page.click("#analyze");
+  await page.waitForFunction(() => document.querySelector("#analysis-state").textContent === "已分析");
+  await page.selectOption("#scenario", "groundstroke");
+  await page.uncheck("#show-joints");
+  await page.uncheck("#show-crop");
+  await page.click('[data-kind="limb"]');
+  await page.locator("#proof-photo").press("Enter");
+  await page.fill("#marker-note", "检查手腕");
+  await page.fill("#review-comment", "已核对原片和取景");
+  await page.click("#pass");
+  const prior = await review(page);
+  const versions = await page.evaluate(() => fixture.versions);
+  assert.match(versions.at(-1).label, /人工已确认.*双打/);
+  assert.deepEqual(versions.at(-1).state.photo.file, {id:"1", name:"双打.png", size:bytes.length, type:"image/png"});
+  assert.deepEqual(await page.evaluate(() => fixture.files["1"]), bytes);
+  assert.doesNotMatch(JSON.stringify(versions), /data:image|base64|blob:/);
+  await reloadStudio(page);
+  assert.equal(await page.locator("#review-tab").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#show-joints").isChecked(), false);
+  assert.equal(await page.locator("#show-crop").isChecked(), false);
+  assert.equal(await page.locator("#marker-note").inputValue(), "检查手腕");
+  assert.deepEqual(await review(page), prior);
+  assert.deepEqual(await page.locator("#source-image").evaluate(async img =>
+    Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer()))), bytes);
+  assert.deepEqual(await page.evaluate(() => fixture.calls), ["load","getFile"]);
+
+  const passedVersion = versions.at(-1).revision;
+  await page.click("#reject");
+  await page.click("#history-toggle");
+  await page.selectOption("#history-list", String(passedVersion));
+  await page.click("#open-revision");
+  await page.getByRole("button", {name:"设为当前版本"}).waitFor();
+  assert.deepEqual(await review(page), prior);
+  assert.equal(await page.evaluate(() => fixture.versions.length), versions.length + 1);
+  await page.click("#save-current");
+  await reloadStudio(page);
+  assert.deepEqual(await review(page), prior);
+  await page.fill("#marker-note", "复核");
+  assert.equal((await review(page)).review.decision, "pending");
+});
+
+test("MT02 keeps usable local work after failed uploads or saves and retries the current edits", async t => {
+  const page = await openWorkspaceStudio(t);
+  await page.evaluate(() => fixture.failures.add("putFile"));
+  await testPhoto(page, "暂存.png");
+  await page.getByRole("button", {name:"重试保存"}).waitFor();
+  await page.fill("#event-title", "离线修改");
+  await page.click("#review-tab");
+  await page.fill("#review-comment", "离线意见");
+  await page.click("#reject");
+  const local = await review(page);
+  assert.equal(local.review.decision, "reject");
+  assert.equal(local.poster.title, "离线修改");
+  assert.equal(await page.evaluate(() => fixture.versions.length), 0);
+  await page.evaluate(() => fixture.failures.add("save"));
+  await page.click("#save-current");
+  await page.waitForFunction(() => document.querySelector("#workspace-note").textContent.includes("手动重试保存"));
+  await page.click("#save-current");
+  await reloadStudio(page);
+  assert.deepEqual(await review(page), local);
+
+  await page.evaluate(() => { sessionStorage.failOnce = JSON.stringify(["getFile"]); });
+  await reloadStudio(page);
+  assert.match(await page.locator("#workspace-note").innerText(), /工作区未恢复/);
+  await page.fill("#event-title", "本页演示");
+  assert.equal(await page.evaluate(() => fixture.versions.length), 1);
+  await reloadStudio(page);
+  assert.deepEqual(await review(page), local);
+  await page.evaluate(() => { sessionStorage.failOnce = JSON.stringify(["load"]); });
+  await reloadStudio(page);
+  assert.match(await page.locator("#workspace-status").innerText(), /存储暂不可用/);
+  assert.match(await page.locator("#workspace-note").innerText(), /演示草稿/);
+  assert.ok((await poster(page)).length);
+  assert.equal(await page.evaluate(() => fixture.versions.length), 1);
+});
+
+test("MT02 ignores superseded uploads and revision reads when the operator changes photos", async t => {
+  const page = await openWorkspaceStudio(t);
+  await page.evaluate(() => fixture.pause("putFile"));
+  await testPhoto(page, "慢上传.png");
+  await page.fill("#event-title", "旧照片");
+  await page.selectOption("#candidate", "groundstroke");
+  await page.waitForFunction(() => fixture.versions.at(-1)?.state.photo.key === "groundstroke");
+  await page.evaluate(() => fixture.resume("putFile"));
+  await page.fill("#event-title", "新照片");
+  await reloadStudio(page);
+  assert.match(await page.locator("#photo-label").innerText(), /Murray/);
+  assert.equal(await page.locator("#event-title").inputValue(), "新照片");
+  assert.equal(await page.evaluate(() => fixture.versions.some(row => row.state.photo.key === "upload")), false);
+
+  await testPhoto(page, "存档.png");
+  await page.waitForFunction(() => fixture.versions.at(-1)?.state.photo.key === "upload");
+  await page.click("#history-toggle");
+  await page.locator("#open-revision:enabled").waitFor();
+  await page.evaluate(() => fixture.pause("getFile"));
+  await page.click("#open-revision");
+  await page.waitForFunction(() => fixture.calls.includes("getFile"));
+  await page.selectOption("#candidate", "serve");
+  await page.waitForFunction(() => fixture.versions.at(-1)?.state.photo.key === "serve");
+  await page.evaluate(() => fixture.resume("getFile"));
+  assert.match(await page.locator("#photo-label").innerText(), /Gulbis/);
+  assert.ok(await page.locator("#save-current").isHidden());
+  await reloadStudio(page);
+  assert.match(await page.locator("#photo-label").innerText(), /Gulbis/);
+});
+
+test("MT02 built page saves the original and reopens an earlier review through the database", async t => {
+  // A new browser context lets the app create its own anonymous workspace credential.
+  const page = await openStudio(t, entry, {offlineWorkspace:false});
+  assert.equal(await page.locator("#workspace-status").innerText(), "数据库已连接", "Expected a fresh, empty workspace");
+  const root = workspaceOrigin(entry) + workspacePath;
+  const writes = [];
+  page.on("request", req => {
+    if (req.method() === "POST" && req.url() === root + "snapshot") writes.push(req.postDataJSON());
+  });
+  const [upload, bytes] = await Promise.all([
+    page.waitForResponse(r => r.url() === root + "files" && r.request().method() === "POST"),
+    testPhoto(page, "联调原片.png"),
+  ]);
+  assert.ok(upload.ok(), `Original upload returned HTTP ${upload.status()}`);
+  const {id, size} = await upload.json();
+  assert.match(id, /^[a-f0-9]{64}$/);
+  assert.equal(size, bytes.length);
+  await page.fill("#event-title", "公开赛");
+  await page.click("#review-tab");
+  await page.locator("#proof-photo").press("Enter");
+  await page.fill("#marker-note", "持拍手");
+  await page.fill("#review-comment", "可以发布");
+  await page.click("#pass");
+  const signed = await review(page);
+  await page.waitForFunction(() => document.querySelector("#workspace-status").textContent === "已保存到数据库");
+  const writeCount = writes.length;
+  assert.ok(writeCount > 0);
+  assert.doesNotMatch(JSON.stringify(writes), /base64|data:image|blob:/);
+  const [original] = await Promise.all([
+    page.waitForResponse(r => r.url() === root + "files/" + id && r.request().method() === "GET"),
+    reloadStudio(page),
+  ]);
+  assert.ok(original.ok(), `Original download returned HTTP ${original.status()}`);
+  assert.deepEqual(await original.body(), Buffer.from(bytes));
+  assert.deepEqual(await review(page), signed);
+  assert.equal(writes.length, writeCount);
+  assert.deepEqual(await page.locator("#source-image").evaluate(async img =>
+    Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer()))), bytes);
+  await page.click("#edit-tab");
+  await page.selectOption("#candidate", "groundstroke");
+  await page.waitForFunction(() => document.querySelector("#photo-label").textContent.includes("Murray"));
+  await page.waitForFunction(() => document.querySelector("#workspace-status").textContent === "已保存到数据库");
+  await page.click("#history-toggle");
+  const past = page.locator("#history-list option").filter({hasText:"人工已确认"});
+  await past.waitFor({state:"attached"});
+  await page.selectOption("#history-list", await past.getAttribute("value"));
+  await page.click("#open-revision");
+  await page.getByRole("button", {name:"设为当前版本"}).waitFor();
+  assert.deepEqual(await review(page), signed);
+  await page.click("#save-current");
+  await page.waitForFunction(() => document.querySelector("#workspace-status").textContent === "已保存到数据库");
+  await reloadStudio(page);
+  assert.deepEqual(await review(page), signed);
+});
+
+test("MT02 standalone offline file keeps original-photo review and both exports available", async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(new URL("../index.html", import.meta.url).href);
+  await page.locator("#export-poster:enabled").waitFor();
+  assert.match(await page.locator("#workspace-note").innerText(), /离线文件模式/);
+  await testPhoto(page, "离线原片.png");
+  await page.fill("#event-title", "周末练习");
+  await page.click("#review-tab");
+  await page.locator("#proof-photo").press("Enter");
+  await page.click("#pass");
+  const record = await review(page);
+  assert.equal(record.review.confirmed, true);
+  assert.equal(record.review.markers.length, 1);
+  assert.equal(record.image.name, "离线原片.png");
+  assert.equal(record.poster.title, "周末练习");
+  assert.ok((await poster(page)).length);
+  assert.deepEqual(errors, []);
 });

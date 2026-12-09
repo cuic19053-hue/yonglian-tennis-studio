@@ -3,6 +3,9 @@ import { paintPoster, references } from "./tennis-poster.js";
 import { names, scenarios, validatePeople, evidenceHints, lowThreshold } from "./tennis-evidence.js";
 import { detectTennisPose } from "./tennis-web-pose.js";
 
+import { openWorkspace } from './workspace-store.js';
+import { readSession, sessionSchema } from "./tennis-session.js";
+
 const $ = id => document.getElementById(id);
 const all = selector => [...document.querySelectorAll(selector)];
 const icons = {
@@ -23,7 +26,7 @@ const loopback = ["localhost", "[::1]"].includes(location.hostname) || /^127\.\d
 const offline = location.protocol === "file:";
 const engineHint = offline ? "离线文件模式 · 可在原片上人工标记，并导出海报与审片记录。"
   : loopback ? "Mac 本机分析照片中的人体关节。球拍、动作技术与发布决定由人工核对。"
-  : "MediaPipe 首次分析需加载本地模型。照片在浏览器内处理，球拍与动作技术由人工核对。";
+  : "浏览器使用 MediaPipe 定位人体关节。球拍、动作技术与发布决定由人工核对。";
 $("engine-hint").textContent = engineHint;
 const kindLabels = { racket: "球拍", limb: "肢体", technique: "技术动作" };
 const decisions = { pending: "待人工审片", pass: "人工已确认", reject: "已退回修改" };
@@ -34,21 +37,94 @@ let mode = "edit", palette = "court", kind = "racket", analysis = initialAnalysi
 let marks = [], nextId = 1, selected = null, moving = false, keyboardPoint = {x:.5,y:.5};
 let decision = "pending", decidedAt = null, controller = null;
 
+function onStatus(message) { $("workspace-status").textContent = message; }
+let store;
+try {
+  store = openWorkspace("tennis-studio", onStatus);
+} catch {
+  onStatus("工作区不可用，可在本页继续制片。");
+}
+let saveVersion = 0, initializing = true, connected = false;
+const fileRefs = new WeakMap();
+const fileCredits = new WeakMap();
+const example = new URLSearchParams(location.search).get("example") === "groundstroke" ? "groundstroke" : "serve";
+
+function workspaceNote(message = "", action = "") {
+  $("workspace-note").textContent = message;
+  $("save-current").textContent = action;
+  $("save-current").hidden = !action || !store || offline;
+}
+function snapshot() {
+  return structuredClone({
+    schema:sessionSchema,
+    photo:{key:source.key, file:source.fileRef, lastModified:source.lastModified},
+    credit:$("upload-credit").value,
+    poster:{...design(), title:$("event-title").value},
+    analysis,
+    review:{marks, nextId, decision, decidedAt, comment:$("review-comment").value},
+    view:{mode, frameOpen, kind, selected, showCrop:$("show-crop").checked, showJoints:$("show-joints").checked},
+  });
+}
+async function saveCurrent(label, explicit = false) {
+  const photo = source;
+  if (!store || !photo || (photo.holdSave && !explicit)) return;
+  photo.pendingLabel = label;
+  if (photo.preparing) return;
+  if (!connected && !explicit) {
+    photo.holdSave = true;
+    workspaceNote("工作区尚未连接，当前编辑只在本页可用。", "连接并另存为新版本");
+    return;
+  }
+  const version = ++saveVersion;
+  try {
+    photo.preparing = true;
+    if (!connected) {
+      await store.load();
+      connected = true;
+      if (source !== photo) return;
+    }
+    if (photo.file && !photo.fileRef) {
+      workspaceNote("正在保存原照片…");
+      const ref = await store.putFile(photo.file);
+      if (!ref?.id) throw new Error("原照片未保存");
+      fileRefs.set(photo.file, ref);
+      if (source !== photo) return;
+      photo.fileRef = ref;
+    }
+    photo.preparing = false;
+    photo.holdSave = false;
+    photo.previewRevision = false;
+    workspaceNote();
+    await store.save(snapshot(), photo.pendingLabel + " · " + (photo.file?.name ?? photo.ref.label));
+  } catch {
+    if (source !== photo || version !== saveVersion) return;
+    photo.holdSave = !connected || Boolean(photo.file && !photo.fileRef);
+    workspaceNote(photo.file && !photo.fileRef
+      ? "原照片未保存，可继续在本页审片和导出。"
+      : "可以在本页继续编辑和导出，或手动重试保存。", "重试保存");
+  } finally {
+    photo.preparing = false;
+  }
+}
+
+function saveView() {
+  if (!source?.previewRevision) void saveCurrent("调整工作视图");
+}
 function notice(message = "") {
   $("notice").textContent = message;
   $("notice").hidden = !message;
 }
 function pressed(el, value) { el.setAttribute("aria-pressed", String(value)); }
-function setDecision(value) {
+function setDecision(value, at = null) {
   decision = value;
-  decidedAt = value === "pending" ? null : new Date().toISOString();
+  decidedAt = value === "pending" ? null : at ?? new Date().toISOString();
   $("verdict-badge").textContent = decisions[value];
 }
 function design() {
   return { palette, framing:source.frame, scenario: $("scenario").value, title: $("event-title").value.trim(), date: $("event-date").value };
 }
 function redraw() { if (source) paintPoster($("poster"), source, design()); }
-function changeDesign() { setDecision("pending"); redraw(); }
+function changeDesign() { setDecision("pending"); redraw(); void saveCurrent("调整海报"); }
 function placement() { return photoPlacement(source.metrics, source.frame); }
 function updateCoverage() {
   if (!source) return;
@@ -136,6 +212,14 @@ function renderCredit() {
 }
 function renderBusy() {
   const disabled = !source || loading;
+  $("photo-upload").disabled = initializing;
+  $("candidate").disabled = initializing;
+  $("history-toggle").disabled = initializing || !store || offline;
+  document.querySelector(".preview-panel").inert = disabled;
+  $("review-tools").inert = disabled;
+  $("frame-tools").inert = disabled;
+  for (const field of $("edit-tools").children) field.inert = disabled && !field.contains($("candidate"));
+  $("save-current").disabled = disabled;
   $("adjust-frame").disabled = disabled;
   $("export-poster").disabled = disabled;
   $("export-review").disabled = disabled;
@@ -144,58 +228,97 @@ function renderBusy() {
   $("reject").disabled = $("pass").disabled;
 }
 
-async function loadCandidate(key, file = null) {
+async function fromSnapshot(value) {
+  const saved = readSession(value);
+  const { key } = saved.photo;
+  const file = key === "upload" ? await store.getFile(saved.photo.file) : null;
+  if (key === "upload" && !(file instanceof File)) throw new Error("无法读取该版本的原照片。");
+  return {key, file, saved};
+}
+
+// Decode and validate before replacing the current photo and its review.
+async function loadCandidate(read, label = "", fallback = true) {
   const version = ++loadVersion;
-  loading = true; renderBusy(); notice("正在读取候选影像…");
-  const ref = key === "upload" ? null : references[key];
-  let url = ref?.url;
+  loading = true; endDrag(); renderBusy(); notice("正在读取候选影像…");
+  let objectUrl = null;
   try {
+    const {key, file = null, saved, hold = ""} = await read();
+    if (version !== loadVersion) return false;
+    const ref = key === "upload" ? null : references[key];
     if (file) {
       const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
       const jpg = head[0] === 255 && head[1] === 216 && head[2] === 255;
       const png = head.join(",") === "137,80,78,71,13,10,26,10";
       if (!jpg && !png) throw new Error("请选择真实的 JPG 或 PNG 照片。");
-      url = URL.createObjectURL(file);
+      objectUrl = URL.createObjectURL(file);
     }
+    const url = objectUrl || ref.url;
     const image = new Image();
     image.src = url; await image.decode();
-    if (version !== loadVersion) return;
-    controller?.abort();
-    if (source?.objectUrl) URL.revokeObjectURL(source.objectUrl);
-    endDrag();
+    if (version !== loadVersion) return false;
     const metrics = frameMetrics(image);
     const initialFrame = defaultFrame(metrics, image.naturalWidth >= image.naturalHeight ? ref?.focus : null);
-    source = { key, image, ref, file, objectUrl:file ? url : null, metrics, initialFrame, frame:initialFrame };
-    frameOpen = false; $("show-crop").checked = true;
+    const frame = saved?.poster.framing ?? initialFrame;
+    const credit = file ? saved?.credit ?? fileCredits.get(file) ?? "" : "";
+    controller?.abort();
+    if (source?.objectUrl) URL.revokeObjectURL(source.objectUrl);
+    source = {key, image, ref, file, objectUrl, metrics, initialFrame, frame, creditLine:credit.trim(),
+      fileRef:saved?.photo.file ?? fileRefs.get(file) ?? null,
+      lastModified:saved?.photo.lastModified ?? file?.lastModified ?? null, holdSave:Boolean(hold)};
+    if (file && source.fileRef) fileRefs.set(file, source.fileRef);
+    const view = saved?.view;
+    frameOpen = view?.frameOpen ?? false;
+    $("show-crop").checked = view?.showCrop ?? true;
     $("upload-credit-field").hidden = !file;
+    $("upload-credit").value = credit;
     if (file) {
-      if (file !== lastFile) $("upload-credit").value = "";
-      source.creditLine = $("upload-credit").value.trim();
       lastFile = file;
+      fileCredits.set(file, credit);
       let option = $("candidate").querySelector('option[value="upload"]');
       if (!option) { option = new Option("导入的照片", "upload"); $("candidate").add(option); }
       option.textContent = "导入 · " + file.name;
     }
     $("candidate").value = key;
-    $("event-title").value = ref?.title ?? "";
-    $("event-date").value = "";
-    $("scenario").value = key === "groundstroke" ? key : "serve";
+    $("event-title").value = saved?.poster.title ?? ref?.title ?? "";
+    $("event-date").value = saved?.poster.date ?? "";
+    $("scenario").value = saved?.poster.scenario ?? (key === "groundstroke" ? key : "serve");
     $("scenario-hint").textContent = scenarios[$("scenario").value];
+    palette = saved?.poster.palette ?? palette;
+    all("[data-palette]").forEach(el => pressed(el, el.dataset.palette === palette));
     $("photo-label").textContent = file ? file.name : "实拍样片 · " + ref.label;
     $("source-image").src = url;
     $("proof-photo").style.width = Math.min(100, (image.naturalWidth / image.naturalHeight) / 1.5 * 100) + "%";
     $("proof-photo").style.aspectRatio = image.naturalWidth + " / " + image.naturalHeight;
-    analysis = initialAnalysis(); marks = []; nextId = 1; selected = null; moving = false;
-    $("review-comment").value = ""; $("joint-detail").hidden = true; $("cursor").hidden = true;
-    $("show-joints").checked = true;
-    setDecision("pending"); renderCredit(); renderEvidence(); renderMarks(); redraw(); drawModes(); notice();
+    analysis = saved?.analysis ?? initialAnalysis();
+    if (analysis.status === "running") {
+      analysis = {...initialAnalysis(), status:"error", message:"上次姿态分析未完成，可重新分析原片。"};
+    }
+    marks = saved?.review.marks ?? [];
+    nextId = marks.reduce((next, mark) => Math.max(next, mark.id + 1), saved?.review.nextId ?? 1);
+    selected = view?.selected ?? null; moving = false; keyboardPoint = {x:.5,y:.5};
+    chooseKind(view?.kind ?? kind);
+    mode = view?.mode ?? mode;
+    $("review-comment").value = saved?.review.comment ?? "";
+    $("joint-detail").hidden = true; $("cursor").hidden = true;
+    $("show-joints").checked = view?.showJoints ?? true;
+    setDecision(saved?.review.decision ?? "pending", saved?.review.decidedAt);
+    renderCredit(); renderEvidence(); renderMarks(); redraw(); drawModes(); notice();
+    workspaceNote(hold, hold ? "另存当前草稿" : "");
+    if (label) void saveCurrent(label);
+    return true;
   } catch (error) {
-    if (version === loadVersion) {
-      notice(error.name === "EncodingError" ? "无法解码该影像，请重新选择 JPG 或 PNG。" : error.message);
+    if (version !== loadVersion) return false;
+    const message = error.name === "EncodingError" ? "无法解码该影像，请重新选择 JPG 或 PNG。" : error.message;
+    if (!source && fallback) {
+      const hold = offline ? "离线文件模式，当前修改只在本页可用。" : "工作区未恢复，当前为演示草稿。" + message;
+      await loadCandidate(() => ({key:example, hold}), "", false);
+    } else {
+      notice(message || "读取制片失败。");
       if (source) $("candidate").value = source.key;
     }
+    return false;
   } finally {
-    if (file && url && source?.objectUrl !== url) URL.revokeObjectURL(url);
+    if (objectUrl && source?.objectUrl !== objectUrl) URL.revokeObjectURL(objectUrl);
     if (version === loadVersion) { loading = false; renderBusy(); }
   }
 }
@@ -240,7 +363,7 @@ async function analyze() {
   setMode("review"); setDecision("pending"); notice();
   $("joint-detail").hidden = true;
   analysis = { ...initialAnalysis(), status: "running", message: "正在将完整原片编码为正向 PNG…" };
-  renderEvidence(); renderMarks();
+  renderEvidence(); renderMarks(); void saveCurrent("开始姿态分析");
   const progress = message => { if (source === candidate) { analysis.message = message; renderEvidence(); } };
   try {
     const { blob, width, height } = await inferenceImage(candidate.image);
@@ -275,7 +398,7 @@ async function analyze() {
     if (source !== candidate) return;
     analysis = { ...initialAnalysis(), status:"error", message:(error.message || "姿态分析暂不可用。") + " 可继续人工标记或重试。" };
   } finally {
-    if (source === candidate) { renderEvidence(); renderMarks(); }
+    if (source === candidate) { renderEvidence(); renderMarks(); void saveCurrent("姿态分析结果"); }
   }
 }
 
@@ -310,7 +433,7 @@ function renderMarks() {
   marks.forEach(mark => {
     const label = "标记 " + mark.id + " · " + kindLabels[mark.kind] + " · " + status(mark);
     const button = pointButton(mark, "manual" + (inPoster(mark,p) ? "" : " outside") + (mark.id === selected ? " selected" : ""), label, () => {
-      selected = mark.id; moving = false; chooseKind(mark.kind); renderMarks(); $("marker-note").focus();
+      selected = mark.id; moving = false; chooseKind(mark.kind); renderMarks(); saveView(); $("marker-note").focus();
     });
     button.textContent = mark.id; layer.append(button);
   });
@@ -331,7 +454,7 @@ function placeMark(x, y) {
     selected = nextId++;
     marks.push({ id:selected, kind, x, y, note:"" });
   }
-  moving = false; setDecision("pending"); renderMarks();
+  moving = false; setDecision("pending"); renderMarks(); void saveCurrent("更新原片标记");
 }
 function download(blob, filename) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
@@ -343,11 +466,15 @@ function fileStem() { return (source.file?.name.replace(/\.[^.]+$/, "") || sourc
 $("photo-upload").addEventListener("change", event => {
   const file = event.target.files[0];
   event.target.value = "";
-  if (file) void loadCandidate("upload", file);
+  if (file) void loadCandidate(() => ({key:"upload", file}), "导入原照片");
 });
-$("candidate").addEventListener("change", event => void loadCandidate(event.target.value, event.target.value === "upload" ? lastFile : null));
-$("edit-tab").onclick = () => setMode("edit");
-$("review-tab").onclick = () => setMode("review");
+$("candidate").addEventListener("change", event => {
+  const key = event.target.value;
+  void loadCandidate(() => ({key, file:key === "upload" ? lastFile : null}), "切换候选照片");
+});
+for (const next of ["edit","review"]) $(next + "-tab").onclick = () => {
+  if (mode !== next) { setMode(next); saveView(); }
+};
 // Keep controls beside the live canvas on desktop and immediately below it on phones.
 const wideLayout = matchMedia("(min-width: 721px)");
 function placeFrameTools() {
@@ -358,9 +485,9 @@ placeFrameTools();
 wideLayout.addEventListener("change", placeFrameTools);
 $("adjust-frame").onclick = () => {
   frameOpen = mode === "review" || !frameOpen;
-  setMode("edit");
+  setMode("edit"); saveView();
 };
-$("show-crop").onchange = updateCoverage;
+$("show-crop").onchange = () => { updateCoverage(); saveView(); };
 $("fit-photo").onclick = () => applyFrame(fitPhoto(source.metrics));
 $("fill-photo").onclick = () => applyFrame(zoomPhoto(source.metrics, source.frame, 1));
 $("reset-frame").onclick = () => applyFrame(source.initialFrame);
@@ -393,10 +520,11 @@ for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
   $("poster").addEventListener(type, event => { if (event.pointerId === drag?.id) endDrag(); });
 }
 $("analyze").onclick = analyze;
-$("show-joints").onchange = renderMarks;
+$("show-joints").onchange = () => { renderMarks(); saveView(); };
 $("upload-credit").oninput = event => {
   if (!source?.file) return;
   source.creditLine = event.target.value.trim();
+  fileCredits.set(source.file, event.target.value);
   changeDesign();
 };
 $("event-title").oninput = $("event-date").oninput = changeDesign;
@@ -409,9 +537,14 @@ all("[data-palette]").forEach(button => button.onclick = () => {
   all("[data-palette]").forEach(el => pressed(el, el === button)); changeDesign();
 });
 all("[data-kind]").forEach(button => button.onclick = () => {
+  if (kind === button.dataset.kind) return;
   chooseKind(button.dataset.kind);
   const marker = marks.find(mark => mark.id === selected);
-  if (marker && marker.kind !== kind) { marker.kind = kind; setDecision("pending"); renderMarks(); }
+  if (marker && marker.kind !== kind) {
+    marker.kind = kind;
+    setDecision("pending"); renderMarks();
+    void saveCurrent("更改标记类型");
+  } else saveView();
 });
 $("proof-photo").onclick = event => {
   const bounds = $("proof-photo").getBoundingClientRect();
@@ -432,15 +565,20 @@ $("proof-photo").onkeydown = event => {
 $("proof-photo").onblur = () => { $("cursor").hidden = true; };
 $("marker-note").oninput = () => {
   const marker = marks.find(mark => mark.id === selected);
-  if (marker) { marker.note = $("marker-note").value; setDecision("pending"); }
+  if (!marker) return;
+  marker.note = $("marker-note").value;
+  setDecision("pending"); void saveCurrent("修改标记说明");
 };
 $("move-marker").onclick = () => { moving = true; renderMarks(); $("proof-photo").focus(); };
 $("delete-marker").onclick = () => {
-  marks = marks.filter(mark => mark.id !== selected); selected = null; moving = false; setDecision("pending"); renderMarks();
+  marks = marks.filter(mark => mark.id !== selected); selected = null; moving = false; setDecision("pending"); renderMarks(); void saveCurrent("移除原片标记");
 };
-$("finish-marker").onclick = () => { selected = null; moving = false; renderMarks(); };
-$("review-comment").oninput = () => setDecision("pending");
-for (const value of ["pass","reject"]) $(value).onclick = () => { if (source && !loading) setDecision(value); };
+$("finish-marker").onclick = () => { selected = null; moving = false; renderMarks(); saveView(); };
+$("review-comment").oninput = () => { setDecision("pending"); void saveCurrent("修改审片意见"); };
+for (const value of ["pass","reject"]) $(value).onclick = () => {
+  if (!source || loading) return;
+  setDecision(value); void saveCurrent(decisions[value]);
+};
 
 $("export-poster").onclick = async () => {
   try {
@@ -455,7 +593,7 @@ $("export-review").onclick = () => {
     image:{
       name:file?.name ?? ref.work, width:image.naturalWidth, height:image.naturalHeight,
       origin:file ? "user-upload" : "licensed-reference",
-      ...(file ? {bytes:file.size, lastModified:file.lastModified, credit:{statement:source.creditLine}} : {
+      ...(file ? {bytes:file.size, lastModified:source.lastModified, credit:{statement:source.creditLine}} : {
         credit:{work:ref.work, artist:ref.artist, license:ref.license, licenseUrl:ref.licenseUrl, source:ref.source},
       }),
     },
@@ -467,6 +605,53 @@ $("export-review").onclick = () => {
   download(new Blob([JSON.stringify(record,null,2)],{ type:"application/json" }),fileStem() + "-review.json");
   notice("审片记录 JSON 已生成。");
 };
-const requested = new URLSearchParams(location.search).get("example");
-renderBusy();
-void loadCandidate(requested === "groundstroke" ? "groundstroke" : "serve");
+$("save-current").onclick = () => void saveCurrent("保存当前制片", true);
+
+let historyRequest = 0, revisions = [];
+$("history-toggle").onclick = async () => {
+  const request = ++historyRequest;
+  const panel = $("history-panel");
+  panel.hidden = !panel.hidden;
+  $("history-toggle").setAttribute("aria-expanded", String(!panel.hidden));
+  if (panel.hidden) return;
+  const list = $("history-list");
+  list.replaceChildren();
+  $("open-revision").disabled = true;
+  $("history-status").textContent = "正在读取版本…";
+  try {
+    const versions = await store.history();
+    if (request !== historyRequest) return;
+    revisions = versions;
+    for (const {revision, at, label} of versions) {
+      const time = new Date(at).toLocaleString("zh-CN");
+      list.add(new Option(time + " · " + (label || "制片记录") + " · " + revision, revision));
+    }
+    $("open-revision").disabled = !versions.length;
+    $("history-status").textContent = versions.length ? "" : "暂无已保存版本。";
+  } catch {
+    if (request === historyRequest) $("history-status").textContent = "暂时无法读取历史版本。";
+  }
+};
+$("open-revision").onclick = async () => {
+  const revision = revisions[$("history-list").selectedIndex]?.revision;
+  if (revision == null) return;
+  const opened = await loadCandidate(async () => fromSnapshot(await store.readRevision(revision)));
+  if (opened) {
+    source.previewRevision = true;
+    workspaceNote("已打开历史版本，继续编辑会保存为新版本。", "设为当前版本");
+    $("history-panel").hidden = true;
+    $("history-toggle").setAttribute("aria-expanded", "false");
+  }
+};
+
+void loadCandidate(async () => {
+  let saved;
+  try {
+    saved = store ? await store.load() : null;
+    connected = Boolean(store);
+  } finally {
+    initializing = false;
+    renderBusy();
+  }
+  return saved === null ? {key:example} : fromSnapshot(saved);
+});

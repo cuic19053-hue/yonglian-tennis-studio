@@ -11,17 +11,28 @@
 <body>
   <header class="mast"><div class="mast-inner">
     <a class="brand" href="#studio"><i data-icon="ball"></i><span>底线制片室<small>BASELINE STUDIO</small></span></a>
-    <span class="private"><i data-icon="shield"></i> 本机处理</span>
+    <span class="private"><i data-icon="shield"></i> MT02 制片工作区</span>
   </div></header>
   <main id="studio">
     <header class="page-head">
       <div><p class="kicker"><span></span> MT02 <b>/</b> TENNIS POSTER STUDIO</p>
         <h1>网球海报工作台</h1>
-        <p class="intro">调整成片取景，在原片上核对球拍与动作。</p></div>
+        <p class="intro" id="storage-info">使用在线工作区时，导入的原照片和制片进度会存入本项目数据库。保存后可刷新继续审片或打开历史版本。</p></div>
       <div class="head-actions"><label class="button primary upload" for="photo-upload"><i data-icon="upload"></i> 导入授权照片
-        <input id="photo-upload" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" /></label>
+        <input id="photo-upload" aria-describedby="storage-info" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" /></label>
         <button id="analyze" class="button outline" disabled><i data-icon="scan"></i><span>分析原片</span></button></div>
     </header>
+    <div class="workspace-bar" aria-label="制片工作区">
+      <span id="workspace-status" role="status" aria-live="polite">正在读取工作区…</span>
+      <button id="history-toggle" aria-expanded="false" aria-controls="history-panel">版本历史</button>
+      <span id="workspace-note" role="status"></span>
+      <button id="save-current" hidden>保存当前制片</button>
+    </div>
+    <div id="history-panel" class="workspace-bar" hidden>
+      <label>历史版本 <select id="history-list"></select></label>
+      <button id="open-revision" disabled>打开版本</button>
+      <span id="history-status" role="status"></span>
+    </div>
     <p id="notice" role="status" hidden></p>
     <div class="workspace">
       <section class="panel preview-panel" aria-labelledby="preview-heading">
