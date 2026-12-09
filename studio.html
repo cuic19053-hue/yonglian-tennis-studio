@@ -40,6 +40,14 @@
           <div class="tabs" aria-label="工作模式"><button id="edit-tab" aria-pressed="true"><i data-icon="frame"></i>海报编辑</button><button id="review-tab" aria-pressed="false"><i data-icon="scan"></i>原片审片</button></div>
           <button id="adjust-frame" aria-expanded="false" aria-controls="frame-tools"><i data-icon="sliders"></i><span>调整取景</span></button>
         </div>
+        <div class="preview-actions">
+          <div class="poster-formats" role="group" aria-labelledby="format-label">
+            <strong id="format-label">成片尺寸</strong>
+            <button type="button" data-format="landscape" aria-pressed="true">横版 3:2 <small>1500 × 1000</small></button>
+            <button type="button" data-format="portrait" aria-pressed="false">竖版 4:5 <small>1080 × 1350</small></button>
+          </div>
+          <button id="view-poster" class="button primary" aria-haspopup="dialog" aria-controls="poster-dialog" disabled>查看成片</button>
+        </div>
         <h2 class="sr-only" id="preview-heading">海报预览</h2>
         <div class="mat" id="preview-mat">
           <canvas id="poster" width="1500" height="1000" aria-label="合成海报预览"></canvas>
@@ -65,7 +73,7 @@
       </section>
       <section class="panel settings" aria-label="制片工具">
         <div id="edit-tools" class="tool-body">
-          <div class="section-heading"><h2>版面设置</h2><span class="format">横版 3:2</span></div>
+          <div class="section-heading"><h2>版面设置</h2></div>
           <label class="field">候选影像<select id="candidate"><option value="serve">发球 · Ernests Gulbis 实拍样片</option><option value="groundstroke">底线正手 · Andy Murray 实拍样片</option></select></label>
           <label class="field">赛事标题<input id="event-title" type="text" maxlength="32" value="发球观察手记" placeholder="留空隐藏标题" /></label>
           <label class="field">活动日期 <span class="optional">选填</span><input id="event-date" type="date" /></label>
@@ -92,6 +100,13 @@
     </div>
 
   </main>
+  <dialog id="poster-dialog" aria-labelledby="large-heading">
+    <header class="large-head">
+      <h2 id="large-heading">成片预览</h2><span id="large-dimension"></span>
+      <form method="dialog"><button autofocus>关闭</button></form>
+    </header>
+    <div class="large-mat"><canvas id="large-poster" role="img" aria-label="完整成片"></canvas></div>
+  </dialog>
   <script type="module" src="./src/tennis.js"></script>
 </body>
 </html>

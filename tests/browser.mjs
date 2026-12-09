@@ -104,12 +104,12 @@ async function review(page) {
   return record;
 }
 
-async function poster(page) {
+async function poster(page, width = 1500, height = 1000) {
   await page.locator("#edit-tab").click();
   const bytes = await download(page, "#export-poster", "-poster.png");
   assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-  assert.equal(bytes.readUInt32BE(16), 1500);
-  assert.equal(bytes.readUInt32BE(20), 1000);
+  assert.equal(bytes.readUInt32BE(16), width);
+  assert.equal(bytes.readUInt32BE(20), height);
   return bytes;
 }
 
@@ -502,6 +502,7 @@ test("MT02 built page saves the original and reopens an earlier review through t
   const {id, size} = await upload.json();
   assert.match(id, /^[a-f0-9]{64}$/);
   assert.equal(size, bytes.length);
+  await page.click('button[data-format="portrait"]');
   await page.fill("#event-title", "公开赛");
   await page.click("#review-tab");
   await page.locator("#proof-photo").press("Enter");
@@ -509,6 +510,7 @@ test("MT02 built page saves the original and reopens an earlier review through t
   await page.fill("#review-comment", "可以发布");
   await page.click("#pass");
   const signed = await review(page);
+  assert.equal(signed.poster.format, "portrait");
   await page.waitForFunction(() => document.querySelector("#workspace-status").textContent === "已保存到数据库");
   const writeCount = writes.length;
   assert.ok(writeCount > 0);
@@ -524,6 +526,7 @@ test("MT02 built page saves the original and reopens an earlier review through t
   assert.deepEqual(await page.locator("#source-image").evaluate(async img =>
     Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer()))), bytes);
   await page.click("#edit-tab");
+  await page.click('button[data-format="landscape"]');
   await page.selectOption("#candidate", "groundstroke");
   await page.waitForFunction(() => document.querySelector("#photo-label").textContent.includes("Murray"));
   await page.waitForFunction(() => document.querySelector("#workspace-status").textContent === "已保存到数据库");
@@ -560,4 +563,164 @@ test("MT02 standalone offline file keeps original-photo review and both exports 
   assert.equal(record.poster.title, "周末练习");
   assert.ok((await poster(page)).length);
   assert.deepEqual(errors, []);
+});
+
+// Each source pixel encodes its column and row. Reading those channels back from
+// the exported PNG gives an independent measurement of the crop and both scales.
+async function coordinatePhoto(page, width, height) {
+  const bytes = await page.evaluate(async ([width, height]) => {
+    const c = new OffscreenCanvas(width, height), ctx = c.getContext("2d");
+    const pixels = ctx.createImageData(width, height);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      pixels.data.set([x,y,253,255], 4 * (y * width + x));
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return Array.from(new Uint8Array(await (await c.convertToBlob()).arrayBuffer()));
+  }, [width,height]);
+  await page.locator("#photo-upload").setInputFiles({name:"取景坐标图.png", mimeType:"image/png", buffer:Buffer.from(bytes)});
+  await page.waitForFunction(() => document.querySelector("#photo-label").textContent === "取景坐标图.png");
+}
+
+async function measurePhoto(page, png) {
+  return page.evaluate(async encoded => {
+    const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], {type:"image/png"}));
+    const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    ctx.drawImage(image,0,0); image.close();
+    const {width, height, data} = ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height);
+    let left = width, right = -1, top = height, bottom = -1;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const i = 4 * (y * width + x);
+      if (data[i+2] !== 253 || data[i] > 240 || data[i+1] > 215) continue;
+      left = Math.min(left,x); right = Math.max(right,x); top = Math.min(top,y); bottom = Math.max(bottom,y);
+    }
+    const midX = (left + right) >> 1, midY = (top + bottom) >> 1;
+    const channel = (x,y,k) => data[4*(y*width+x)+k];
+    return {width:right-left+1, height:bottom-top+1,
+      x0:channel(left,midY,0), x1:channel(right,midY,0), y0:channel(midX,top,1), y1:channel(midX,bottom,1)};
+  }, png.toString("base64"));
+}
+
+for (const mobile of [false, true]) test("MT02 poster formats match exported pixels and original review on " +
+  (mobile ? "mobile" : "desktop"), async t => {
+  const page = await openStudio(t, entry, {mobile});
+  const w = mobile ? 90 : 240, h = mobile ? 210 : 100;
+  await coordinatePhoto(page, w, h);
+  await page.fill("#event-title", "公开赛双打决赛赛点回放");
+  await page.click("#review-tab");
+  await page.locator("#proof-photo").click({position:{x:3,y:3}});
+  await page.click("#pass");
+  const horizontal = await review(page);
+  assert.equal(horizontal.review.confirmed, true);
+  assert.equal(horizontal.review.markers[0].inPoster, true);
+  const switchTo = format => page.locator('button[data-format="' + format + '"]').click();
+  await switchTo("portrait");
+  pending(await review(page));
+  await page.click("#adjust-frame");
+  await page.click("#fill-photo");
+  const canvas = page.locator("#poster"), bounds = await canvas.boundingBox();
+  assert.ok(Math.abs(bounds.width / bounds.height - 0.8) < .002);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  const png = await poster(page,1080,1350);
+  const preview = await canvas.evaluate(el => el.toDataURL("image/png").split(",")[1]);
+  assert.deepEqual(png,Buffer.from(preview,"base64"));
+  const measured = await measurePhoto(page,png);
+  assert.ok(measured.width === 1080 && measured.height > 675, "Portrait photo spans the upper portion of the poster");
+  const vertical = await review(page);
+  const {visibleSourcePolygon:poly} = vertical.poster;
+  assert.deepEqual([vertical.poster.format,vertical.poster.width,vertical.poster.height], ["portrait",1080,1350]);
+  assert.deepEqual(vertical.review.markers, horizontal.review.markers.map(mark => ({...mark,inPoster:false})));
+  const edge = await page.locator("#crop-edge").evaluate(el =>
+    Array.from(el.getAttribute("d").matchAll(/([ML])([^,]+),([^MLZ]+)/g), m => ({x:Number(m[2]),y:Number(m[3])})));
+  assert.deepEqual(edge,poly);
+  const xs = poly.map(p => p.x * w), ys = poly.map(p => p.y * h);
+  for (const [rendered,expected] of [[measured.x0,Math.min(...xs)],[measured.x1+1,Math.max(...xs)],
+    [measured.y0,Math.min(...ys)],[measured.y1+1,Math.max(...ys)]]) {
+    assert.ok(Math.abs(rendered - expected) < 1.5, "PNG crop must match the mask within source-pixel rounding");
+  }
+  const scaleX = measured.width / (measured.x1-measured.x0+1), scaleY = measured.height / (measured.y1-measured.y0+1);
+  assert.ok(Math.abs(scaleX/scaleY - 1) < .025, "Original x and y scales must match");
+  await page.click("#pass");
+  await switchTo("landscape");
+  const restored = await review(page);
+  pending(restored);
+  assert.deepEqual(restored.poster, horizontal.poster);
+  assert.deepEqual(restored.review.markers, horizontal.review.markers);
+  await poster(page);
+  await switchTo("portrait");
+  assert.deepEqual((await review(page)).poster, vertical.poster);
+});
+
+test("MT02 poster formats open a legacy v1 snapshot and retain both crops across refresh", async t => {
+  const page = await openWorkspaceStudio(t);
+  await page.click("#adjust-frame");
+  await page.locator("#frame-zoom").press("End");
+  await page.click("#review-tab");
+  await page.click("#pass");
+  const legacy = await review(page);
+  const revision = await page.evaluate(() => {
+    const versions = JSON.parse(sessionStorage.versions);
+    const row = versions.at(-1);
+    for (const name of ["format","width","height","framings"]) delete row.state.poster[name];
+    sessionStorage.versions = JSON.stringify(versions);
+    return row.revision;
+  });
+  await reloadStudio(page);
+  assert.deepEqual(await review(page), legacy);
+  assert.deepEqual(await page.evaluate(() => fixture.calls), ["load"]);
+  await page.click('button[data-format="portrait"]');
+  await page.click("#adjust-frame"); await page.click("#fit-photo");
+  const portrait = await review(page);
+  await reloadStudio(page);
+  assert.deepEqual(await review(page),portrait);
+  await page.click('button[data-format="landscape"]');
+  assert.deepEqual((await review(page)).poster,legacy.poster);
+  await page.click('button[data-format="portrait"]');
+  await page.click("#history-toggle");
+  await page.selectOption("#history-list",String(revision)); await page.click("#open-revision");
+  await page.getByRole("button",{name:"设为当前版本"}).waitFor();
+  assert.deepEqual(await review(page),legacy);
+});
+
+for (const mobile of [false,true]) test("MT02 poster formats fit the whole presentation on " +
+  (mobile ? "a phone" : "a 1366x768 projector"), async t => {
+  const page = await openStudio(t, entry, {mobile});
+  await page.setViewportSize(mobile ? {width:375,height:667} : {width:1366,height:768});
+  await testPhoto(page,"决赛.png");
+  await page.fill("#upload-credit","摄影 林 · 已获授权");
+  await page.fill("#event-title","周末杯双打决赛");
+  for (const [format,width,height] of [["landscape",1500,1000],["portrait",1080,1350]]) {
+    await page.click('button[data-format="' + format + '"]');
+    const exported = await poster(page,width,height);
+    const opener = page.getByRole("button",{name:"查看成片"});
+    await page.evaluate(() => scrollTo(0,0));
+    assert.ok(await opener.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight;
+    }), "The presentation entry is visible on the first screen");
+    await opener.click();
+    const dialog = page.getByRole("dialog",{name:"成片预览"});
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("#large-dimension").textContent(), width + " × " + height + " PX");
+    const displayed = await dialog.locator("canvas").evaluate(el => {
+      const rect = el.getBoundingClientRect(), area = el.parentElement.getBoundingClientRect();
+      return {x:rect.x, y:rect.y, right:rect.right, bottom:rect.bottom, width:rect.width, height:rect.height,
+        scale:Math.min(area.width/el.width,area.height/el.height,1), screenWidth:innerWidth, screenHeight:innerHeight,
+        png:el.toDataURL("image/png").split(",")[1]};
+    });
+    assert.deepEqual(Buffer.from(displayed.png,"base64"),exported, "Presentation includes every exported pixel");
+    assert.ok(displayed.x >= 0 && displayed.y >= 0 && displayed.right <= displayed.screenWidth + 1 &&
+      displayed.bottom <= displayed.screenHeight + 1, "The entire artboard fits in the current viewport");
+    assert.ok(Math.abs(displayed.width-width*displayed.scale) < 1 && Math.abs(displayed.height-height*displayed.scale) < 1,
+      "The poster fills the available space at its original aspect ratio");
+    if (mobile) await dialog.getByRole("button",{name:"关闭"}).tap();
+    else await page.keyboard.press("Escape");
+    await dialog.waitFor({state:"hidden"});
+    assert.equal(await opener.evaluate(el => el === document.activeElement), true);
+    assert.equal(await page.locator("#event-title").inputValue(),"周末杯双打决赛");
+    assert.equal(await page.locator("#upload-credit").inputValue(),"摄影 林 · 已获授权");
+    assert.equal(await page.locator('button[data-format="' + format + '"]').getAttribute("aria-pressed"),"true");
+  }
+  await page.fill("#event-title","赛后精选");
+  assert.equal((await review(page)).poster.title,"赛后精选");
 });

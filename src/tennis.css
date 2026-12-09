@@ -186,3 +186,36 @@ legend { font-size: 12px; font-weight: 650; margin: 0 0 8px; padding: 0; }
 .workspace-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:12px; font-size:13px; color:var(--muted); }
 .workspace-bar button,.workspace-bar select { padding:6px 10px; }
 .workspace-bar label,.workspace-bar select { max-width:100%; min-width:0; }
+.version-search { box-sizing: border-box; min-width: 0; max-width: 100%; width: min(17rem, 100%); padding: 7px 10px; border-radius: 5px; border: 1px solid #82988c; background: #fff; color: #152d27; font: inherit; }
+.version-search:focus-visible { outline: 2px solid #32836b; outline-offset: 2px; }
+
+.preview-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:0 14px 10px; }
+.poster-formats { display:flex; align-items:center; gap:6px; }
+.poster-formats strong { font-size:12px; margin-right:4px; }
+.poster-formats button { padding:6px 12px; min-height:40px; font-size:13px; font-weight:650; }
+.poster-formats small { display:block; font:10px/1.3 Consolas,monospace; }
+.poster-formats [aria-pressed=true] { color:var(--green); border-color:var(--green); background:#edf4e2; }
+#poster[data-format=portrait] { margin-inline:auto; }
+@media (min-width:721px) {
+  #poster[data-format=portrait] { width:min(100%, max(320px, 54vh)); }
+}
+
+#view-poster { padding:8px 14px; min-height:42px; }
+#poster-dialog { width:100%; max-width:none; height:100%; height:100dvh; max-height:none; margin:0; border:0; overflow:hidden;
+  padding:max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color:#f7f8ef; background:#111916; }
+#poster-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr); gap:8px; }
+#poster-dialog::backdrop { background:#111916; }
+.large-head { display:flex; align-items:center; gap:12px; }
+.large-head h2 { font-size:16px; }
+#large-dimension { color:#c3d1c4; font-size:12px; }
+.large-head form { margin:0 0 0 auto; }
+.large-head button { min-height:42px; padding:6px 18px; color:#fff; background:#263b32; border:1px solid #74877c; }
+.large-mat { display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:center; }
+#large-poster { display:block; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; }
+@media (max-width:400px) {
+  .preview-actions { padding-inline:8px; }
+  .poster-formats { gap:4px; }
+  .poster-formats button { padding-inline:6px; }
+  #view-poster { padding-inline:10px; }
+}

@@ -1,4 +1,4 @@
-import { photoWindow, photoPlacement } from "./tennis-framing.js";
+import { photoPlacement } from "./tennis-framing.js";
 // The photograph is cropped only for the poster. Review always uses the full source.
 export const references = {
   serve: {
@@ -11,6 +11,7 @@ export const references = {
   },
   groundstroke: {
     url: new URL("./assets/tennis-murray-forehand.jpg", import.meta.url).href,
+    portraitCrop: {x:.5, y:.56, zoom:.81},
     label: "Andy Murray · 底线正手", title: "正手观察手记",
     work: "Andy Murray 2010 Forehand (3)", artist: "johnwnguyen", license: "CC BY 2.0",
     licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
@@ -49,11 +50,74 @@ function ball(c, x, y, r, fill, seam) {
   c.restore();
 }
 
+function wrapText(c, text, width) {
+  const rows = [];
+  let row = "";
+  for (const char of text) {
+    if (row && c.measureText(row + char).width > width) { rows.push(row); row = ""; }
+    row += char;
+  }
+  if (row) rows.push(row);
+  return rows;
+}
+
+function paintPortrait(c, source, design, base, accent, shadow) {
+  const {width, height, window} = source.metrics.layout;
+  const photoBottom = window[2].y;
+  const margin = 44, textWidth = width - margin * 2, footer = height - 110;
+  c.textAlign = "left";
+  ball(c, margin + 16, 41, 19, accent, base);
+  c.fillStyle = "#fffdf2"; c.font = "bold 36px Arial, sans-serif";
+  c.fillText("BASELINE STUDIO", margin + 53, 54);
+  c.textAlign = "right"; c.fillStyle = accent; c.font = "600 25px " + mono;
+  c.fillText("TENNIS FORM", width - margin, 50);
+
+  c.fillStyle = "#f7f6eb"; c.fillRect(0, photoBottom, width, footer - photoBottom);
+  c.fillStyle = accent; c.fillRect(0, photoBottom, width, 9);
+  const serve = design.scenario === "serve";
+  c.textAlign = "left"; c.fillStyle = base; c.font = "bold 25px " + mono;
+  c.fillText(serve ? "SERVE STUDY" : "GROUNDSTROKE STUDY", margin, photoBottom + 60);
+  if (design.date) {
+    c.textAlign = "right"; c.fillText(design.date.replaceAll("-", "."), width - margin, photoBottom + 60);
+  }
+  line(c, margin, photoBottom + 82, width - margin, photoBottom + 82, base, 2);
+  // Keep the event name legible at phone size, including a full 32-character title.
+  const title = design.title || (serve ? "发球" : "底线击球");
+  let size = 92, rows;
+  do {
+    c.font = "800 " + size + "px " + chinese;
+    rows = wrapText(c, title, textWidth);
+    if (rows.length <= 2) break;
+    size -= 2;
+  } while (size >= 48);
+  c.textAlign = "left"; c.textBaseline = "middle";
+  const center = (photoBottom + 82 + footer) / 2;
+  rows.forEach((row, i) => c.fillText(row, margin, center + (i - (rows.length - 1) / 2) * (size + 5)));
+  c.textBaseline = "alphabetic";
+
+  c.fillStyle = shadow; c.fillRect(0, footer, width, height - footer);
+  c.fillStyle = "#f6f5e9"; c.font = "500 23px " + chinese;
+  if (source.ref) {
+    const ref = source.ref;
+    c.font = "600 26px " + chinese;
+    c.fillText(ref.work + "   /   " + ref.artist + "   /   " + ref.license, margin, footer + 36, textWidth);
+    c.fillStyle = "#cbdbcf"; c.font = "500 20px " + mono;
+    c.fillText(ref.sourceShort, margin, footer + 67, textWidth);
+    c.fillText(ref.licenseUrl.replace("https://", ""), margin, footer + 94, textWidth);
+  } else {
+    const rows = wrapText(c, source.creditLine || "BASELINE STUDIO   /   TENNIS PHOTOGRAPHY", textWidth);
+    rows.forEach((row, i) => c.fillText(row, margin, footer + (rows.length === 1 ? 65 : 45 + i * 32)));
+  }
+}
+
 export function paintPoster(canvas, source, design) {
+  const {width, height, window:photoWindow} = source.metrics.layout;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width; canvas.height = height;
+  }
   const c = canvas.getContext("2d");
   const [base, accent, shadow] = colors[design.palette];
   const { image, ref } = source;
-  const width = canvas.width, height = canvas.height;
   c.fillStyle = base; c.fillRect(0, 0, width, height);
 
   const placement = photoPlacement(source.metrics, design.framing);
@@ -64,6 +128,11 @@ export function paintPoster(canvas, source, design) {
   c.fillStyle = shadow; c.fillRect(0,0,width,height);
   c.drawImage(image, placement.left, placement.top, placement.width, placement.height);
   c.restore();
+
+  if (design.format === "portrait") {
+    paintPortrait(c, source, design, base, accent, shadow);
+    return;
+  }
 
   // Keep title, rule and all template graphics outside the actual photo area.
   const [topEdge, , , bottomEdge] = photoWindow;
@@ -92,12 +161,7 @@ export function paintPoster(canvas, source, design) {
     const chars = Array.from(design.title);
     const size = chars.length > 18 ? 25 : chars.length > 9 ? 36 : 48;
     c.font = '750 ' + size + 'px ' + chinese;
-    let lineText = "", rows = [];
-    for (const char of chars) {
-      if (lineText && c.measureText(lineText + char).width > 427) { rows.push(lineText); lineText = ""; }
-      lineText += char;
-    }
-    rows.push(lineText);
+    const rows = wrapText(c, design.title, 427);
     rows.forEach((row, i) => c.fillText(row,57,832 - (rows.length-1-i)*(size+5),427));
   }
   if (design.date) {

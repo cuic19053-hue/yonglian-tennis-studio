@@ -3,8 +3,8 @@ import test from "node:test";
 import { frameMetrics, fitPhoto, photoPlacement, defaultFrame, inPoster, sourceOutline } from "../src/tennis-framing.js";
 
 test("full frame includes the four original corners of landscape, portrait and panoramic photos", () => {
-  for (const [naturalWidth,naturalHeight] of [[2000,1333],[2832,4256],[10000,42],[42,10000]]) {
-    const metrics = frameMetrics({naturalWidth,naturalHeight});
+  for (const format of ["landscape","portrait"]) for (const [naturalWidth,naturalHeight] of [[2000,1333],[2832,4256],[10000,42],[42,10000]]) {
+    const metrics = frameMetrics({naturalWidth,naturalHeight}, format);
     const p = photoPlacement(metrics, fitPhoto(metrics));
     for (const x of [0,1]) for (const y of [0,1]) assert(inPoster({x,y},p));
     assert.equal(sourceOutline(p).length,4);

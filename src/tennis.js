@@ -1,3 +1,4 @@
+import { historyList } from "./workspace-history.js";
 import { clamp, frameMetrics, photoPlacement, positionPhoto, defaultFrame, fitPhoto, zoomPhoto, inPoster, sourceOutline } from "./tennis-framing.js";
 import { paintPoster, references } from "./tennis-poster.js";
 import { names, scenarios, validatePeople, evidenceHints, lowThreshold } from "./tennis-evidence.js";
@@ -59,7 +60,7 @@ function snapshot() {
     schema:sessionSchema,
     photo:{key:source.key, file:source.fileRef, lastModified:source.lastModified},
     credit:$("upload-credit").value,
-    poster:{...design(), title:$("event-title").value},
+    poster:{...design(), title:$("event-title").value, framings:source.framings},
     analysis,
     review:{marks, nextId, decision, decidedAt, comment:$("review-comment").value},
     view:{mode, frameOpen, kind, selected, showCrop:$("show-crop").checked, showJoints:$("show-joints").checked},
@@ -120,12 +121,24 @@ function setDecision(value, at = null) {
   decidedAt = value === "pending" ? null : at ?? new Date().toISOString();
   $("verdict-badge").textContent = decisions[value];
 }
+function activeFrame() { return source.framings[source.format]; }
+function selectFormat(format) {
+  source.format = format;
+  source.metrics = frameMetrics(source.image, format);
+  const focus = source.image.naturalWidth >= source.image.naturalHeight ? source.ref?.focus : null;
+  const crop = format === "portrait" ? source.ref?.portraitCrop : null;
+  source.initialFrame = defaultFrame(source.metrics, crop?.x ?? focus, crop?.y, crop?.zoom);
+  source.framings[format] ??= source.initialFrame;
+  $("poster").dataset.format = format;
+  all("button[data-format]").forEach(button => pressed(button, button.dataset.format === format));
+}
 function design() {
-  return { palette, framing:source.frame, scenario: $("scenario").value, title: $("event-title").value.trim(), date: $("event-date").value };
+  const {width, height} = source.metrics.layout;
+  return { format:source.format, width, height, palette, framing:activeFrame(), scenario: $("scenario").value, title: $("event-title").value.trim(), date: $("event-date").value };
 }
 function redraw() { if (source) paintPoster($("poster"), source, design()); }
 function changeDesign() { setDecision("pending"); redraw(); void saveCurrent("调整海报"); }
-function placement() { return photoPlacement(source.metrics, source.frame); }
+function placement() { return photoPlacement(source.metrics, activeFrame()); }
 function updateCoverage() {
   if (!source) return;
   const p = placement(), polygon = sourceOutline(p);
@@ -157,7 +170,7 @@ function updateFrameControls() {
   $("adjust-frame").querySelector("span").textContent = open ? "收起取景" : "调整取景";
   $("poster").classList.toggle("adjusting", open);
   if (!source) return;
-  const { metrics, frame } = source, p = placement();
+  const { metrics } = source, frame = activeFrame(), p = placement();
   const percent = Math.max(0.1,Math.round(frame.zoom * 1000)/10) + "%";
   $("zoom-value").textContent = percent;
   $("frame-zoom").value = 100 * Math.log(frame.zoom / metrics.minZoom) / Math.log(3 / metrics.minZoom);
@@ -171,10 +184,10 @@ function updateFrameControls() {
 }
 function applyFrame(next) {
   if (!source || loading) return;
-  const prior = source.frame;
+  const prior = activeFrame();
   if (["x","y","zoom"].every(key => Math.abs(prior[key] - next[key]) < 1e-9)) return;
   $("joint-detail").hidden = true;
-  source.frame = next; changeDesign(); updateFrameControls(); updateCoverage();
+  source.framings[source.format] = next; changeDesign(); updateFrameControls(); updateCoverage();
 }
 function endDrag() {
   if (!drag) return;
@@ -190,7 +203,11 @@ function drawModes() {
   $("proof-frame").hidden = !review;
   $("preview-heading").textContent = review ? "原片审查" : "海报预览";
   $("mask-switch").hidden = !review; updateFrameControls();
-  $("dimension").textContent = review && source ? source.image.naturalWidth + " × " + source.image.naturalHeight + " PX" : "1500 × 1000 PX";
+  if (source) {
+    const {width, height} = source.metrics.layout;
+    $("dimension").textContent = review ? "原片 " + source.image.naturalWidth + " × " + source.image.naturalHeight + " PX"
+      : width + " × " + height + " PX";
+  }
   pressed($("edit-tab"), !review); pressed($("review-tab"), review);
 
 }
@@ -222,6 +239,7 @@ function renderBusy() {
   $("save-current").disabled = disabled;
   $("adjust-frame").disabled = disabled;
   $("export-poster").disabled = disabled;
+  $("view-poster").disabled = disabled;
   $("export-review").disabled = disabled;
   $("analyze").disabled = disabled || offline || analysis.status === "running";
   $("pass").disabled = disabled || analysis.status === "running";
@@ -256,15 +274,16 @@ async function loadCandidate(read, label = "", fallback = true) {
     const image = new Image();
     image.src = url; await image.decode();
     if (version !== loadVersion) return false;
-    const metrics = frameMetrics(image);
-    const initialFrame = defaultFrame(metrics, image.naturalWidth >= image.naturalHeight ? ref?.focus : null);
-    const frame = saved?.poster.framing ?? initialFrame;
+    const format = saved ? (saved.poster.format ?? "landscape") : (source?.format ?? "landscape");
+    const framings = {...saved?.poster.framings};
+    if (saved) framings[format] = saved.poster.framing;
     const credit = file ? saved?.credit ?? fileCredits.get(file) ?? "" : "";
     controller?.abort();
     if (source?.objectUrl) URL.revokeObjectURL(source.objectUrl);
-    source = {key, image, ref, file, objectUrl, metrics, initialFrame, frame, creditLine:credit.trim(),
+    source = {key, image, ref, file, objectUrl, framings, creditLine:credit.trim(),
       fileRef:saved?.photo.file ?? fileRefs.get(file) ?? null,
       lastModified:saved?.photo.lastModified ?? file?.lastModified ?? null, holdSave:Boolean(hold)};
+    selectFormat(format);
     if (file && source.fileRef) fileRefs.set(file, source.fileRef);
     const view = saved?.view;
     frameOpen = view?.frameOpen ?? false;
@@ -487,16 +506,24 @@ $("adjust-frame").onclick = () => {
   frameOpen = mode === "review" || !frameOpen;
   setMode("edit"); saveView();
 };
+all("button[data-format]").forEach(button => button.onclick = () => {
+  if (!source || loading || source.format === button.dataset.format) return;
+  endDrag();
+  selectFormat(button.dataset.format);
+  setDecision("pending"); $("joint-detail").hidden = true;
+  redraw(); drawModes(); renderMarks();
+  void saveCurrent(source.format === "portrait" ? "切换竖版成片" : "切换横版成片");
+});
 $("show-crop").onchange = () => { updateCoverage(); saveView(); };
 $("fit-photo").onclick = () => applyFrame(fitPhoto(source.metrics));
-$("fill-photo").onclick = () => applyFrame(zoomPhoto(source.metrics, source.frame, 1));
+$("fill-photo").onclick = () => applyFrame(zoomPhoto(source.metrics, activeFrame(), 1));
 $("reset-frame").onclick = () => applyFrame(source.initialFrame);
 $("frame-zoom").oninput = event => {
   const min = source.metrics.minZoom;
-  applyFrame(zoomPhoto(source.metrics, source.frame, min * (3 / min) ** (event.target.valueAsNumber / 100)));
+  applyFrame(zoomPhoto(source.metrics, activeFrame(), min * (3 / min) ** (event.target.valueAsNumber / 100)));
 };
 for (const axis of ["x","y"]) $("frame-" + axis).oninput = event => {
-  applyFrame({...source.frame, [axis]:(event.target.valueAsNumber + 100)/200});
+  applyFrame({...activeFrame(), [axis]:(event.target.valueAsNumber + 100)/200});
 };
 $("poster").onpointerdown = event => {
   if (!frameOpen || !source || loading || drag || event.button !== 0) return;
@@ -507,7 +534,7 @@ $("poster").onpointerdown = event => {
   if (origin.x !== clamp(origin.x) || origin.y !== clamp(origin.y) || !inPoster(origin,p)) return;
   canvas.setPointerCapture(event.pointerId);
   canvas.classList.add("dragging");
-  drag = { id:event.pointerId, startX:event.clientX, startY:event.clientY, placement:p, zoom:source.frame.zoom };
+  drag = { id:event.pointerId, startX:event.clientX, startY:event.clientY, placement:p, zoom:activeFrame().zoom };
 };
 $("poster").onpointermove = event => {
   if (!drag || event.pointerId !== drag.id) return;
@@ -580,9 +607,19 @@ for (const value of ["pass","reject"]) $(value).onclick = () => {
   setDecision(value); void saveCurrent(decisions[value]);
 };
 
+$("view-poster").onclick = () => {
+  if (!source || loading) return;
+  endDrag();
+  const preview = $("poster"), full = $("large-poster");
+  full.width = preview.width; full.height = preview.height;
+  full.getContext("2d").drawImage(preview, 0, 0);
+  full.setAttribute("aria-label", "完整成片 · " + ($("event-title").value.trim() || $("photo-label").textContent));
+  $("large-dimension").textContent = full.width + " × " + full.height + " PX";
+  $("poster-dialog").showModal();
+};
 $("export-poster").onclick = async () => {
   try {
-    const name = fileStem();
+    const name = fileStem() + (source.format === "portrait" ? "-4x5" : "");
     download(await pngBlob($("poster")), name + "-poster.png"); notice("海报 PNG 已生成。");
   } catch (error) { notice(error.message); }
 };
@@ -598,7 +635,7 @@ $("export-review").onclick = () => {
       }),
     },
     coordinates:"Original upright image; normalized x,y; origin at top left",
-    poster:{ ...design(), visibleSourcePolygon:sourceOutline(placement()), width:1500,height:1000, composition:"photo in a diagonal window with separate typography" },
+    poster:{ ...design(), visibleSourcePolygon:sourceOutline(placement()), composition:source.metrics.layout.composition },
     pose:{ ...analysis, hints:analysis.people ? evidenceHints(analysis.people, $("scenario").value, confidenceLabel()) : [] },
     review:{ decision, confirmed:decision === "pass", decidedAt, markers:marks.map(mark => ({...mark, inPoster:inPoster(mark,placement())})), comment:$("review-comment").value },
   };
@@ -607,34 +644,21 @@ $("export-review").onclick = () => {
 };
 $("save-current").onclick = () => void saveCurrent("保存当前制片", true);
 
-let historyRequest = 0, revisions = [];
-$("history-toggle").onclick = async () => {
-  const request = ++historyRequest;
-  const panel = $("history-panel");
-  panel.hidden = !panel.hidden;
-  $("history-toggle").setAttribute("aria-expanded", String(!panel.hidden));
-  if (panel.hidden) return;
-  const list = $("history-list");
-  list.replaceChildren();
-  $("open-revision").disabled = true;
-  $("history-status").textContent = "正在读取版本…";
-  try {
-    const versions = await store.history();
-    if (request !== historyRequest) return;
-    revisions = versions;
-    for (const {revision, at, label} of versions) {
-      const time = new Date(at).toLocaleString("zh-CN");
-      list.add(new Option(time + " · " + (label || "制片记录") + " · " + revision, revision));
-    }
-    $("open-revision").disabled = !versions.length;
-    $("history-status").textContent = versions.length ? "" : "暂无已保存版本。";
-  } catch {
-    if (request === historyRequest) $("history-status").textContent = "暂时无法读取历史版本。";
-  }
+const historyPanel = $("history-panel");
+const versionSelect = $("history-list");
+const versions = historyList({
+  host: historyPanel, select: versionSelect, open: $("open-revision"), message: $("history-status"),
+  read: options => store.history(options),
+});
+$("history-toggle").onclick = () => {
+  historyPanel.hidden = !historyPanel.hidden;
+  $("history-toggle").setAttribute("aria-expanded", String(!historyPanel.hidden));
+  if (historyPanel.hidden) versions.pause();
+  else return versions.show();
 };
 $("open-revision").onclick = async () => {
-  const revision = revisions[$("history-list").selectedIndex]?.revision;
-  if (revision == null) return;
+  const revision = Number(versionSelect.value);
+  if (!revision) return;
   const opened = await loadCandidate(async () => fromSnapshot(await store.readRevision(revision)));
   if (opened) {
     source.previewRevision = true;
