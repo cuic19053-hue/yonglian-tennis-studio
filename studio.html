@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#153b34" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./src/tennis.css" />
+  <title>底线制片室 · 网球海报工作台</title>
+</head>
+<body>
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" href="#studio"><i data-icon="ball"></i><span>底线制片室<small>BASELINE STUDIO</small></span></a>
+    <nav aria-label="工作台导航"><a href="#preview-heading">海报预览</a><a href="#evidence-heading">姿态证据</a></nav>
+    <span class="private"><i data-icon="shield"></i> 本机处理</span>
+  </div></header>
+  <main id="studio">
+    <header class="page-head">
+      <div><p class="kicker"><span></span> MT02 <b>/</b> TENNIS POSTER STUDIO</p>
+        <h1>网球海报工作台</h1>
+        <p class="intro">编排赛事海报，在发布前逐点核对照片中的动作与构图。</p></div>
+      <div class="upload-block"><label class="button primary upload" for="photo-upload"><i data-icon="upload"></i> 导入授权照片
+        <input id="photo-upload" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" /></label>
+        <small>JPG / PNG · 仅使用已获授权的影像</small></div>
+    </header>
+    <p id="notice" role="status" hidden></p>
+    <div class="workspace">
+      <section class="panel preview-panel" aria-labelledby="preview-heading">
+        <div class="panel-head"><h2 id="preview-heading"><i data-icon="frame"></i> 海报预览</h2>
+          <div class="switch" aria-label="预览模式"><button id="poster-view" aria-pressed="true">海报</button><button id="source-view" aria-pressed="false">原片</button></div></div>
+        <div class="mat" id="preview-mat">
+          <canvas id="poster" width="1500" height="1000" aria-label="合成海报预览"></canvas>
+          <div id="proof-frame" hidden><div id="proof-photo" tabindex="0" aria-label="原片标记区，可用方向键移动光标，回车落点">
+            <img id="source-image" alt="当前候选照片完整原片" draggable="false" /><div id="points"></div><span id="cursor" hidden>＋</span>
+          </div></div>
+        </div>
+        <div class="preview-foot"><span><i data-icon="image"></i><b id="photo-label">载入实拍样片…</b></span><span class="mono" id="dimension">1500 × 1000 PX</span></div>
+        <div class="credits"><span id="asset-credit"></span>
+          <label class="field" id="upload-credit-field" hidden>摄影署名与使用许可 <span class="optional">选填 · 最多 72 字</span>
+            <input id="upload-credit" type="text" maxlength="72" placeholder="例如：摄影 王宁 · 经摄影者授权用于本次活动" />
+          </label>
+        </div>
+      </section>
+      <section class="panel settings" aria-label="制片工具">
+        <div class="tabs" aria-label="工作模式"><button id="edit-tab" aria-pressed="true"><i data-icon="sliders"></i>海报编辑</button><button id="review-tab" aria-pressed="false"><i data-icon="scan"></i>人工审片</button></div>
+        <div id="edit-tools" class="tool-body">
+          <div class="section-heading"><h2>版面设置</h2><span class="format">横版 3:2</span></div>
+          <label class="field">候选影像<select id="candidate"><option value="serve">发球 · Ernests Gulbis 实拍样片</option><option value="groundstroke">底线正手 · Andy Murray 实拍样片</option></select></label>
+          <label class="field">赛事标题<input id="event-title" type="text" maxlength="32" value="发球观察手记" placeholder="留空隐藏标题" /></label>
+          <label class="field">活动日期 <span class="optional">选填</span><input id="event-date" type="date" /></label>
+          <fieldset class="palettes"><legend>海报配色</legend><div id="palette-options">
+            <button data-palette="court" aria-pressed="true"><i></i>球场绿</button><button data-palette="clay" aria-pressed="false"><i></i>红土橙</button><button data-palette="night" aria-pressed="false"><i></i>夜场蓝</button>
+          </div></fieldset>
+          <button id="export-poster" class="button primary wide" disabled><i data-icon="download"></i>导出海报 PNG</button>
+        </div>
+        <div id="review-tools" class="tool-body" hidden>
+          <div class="section-heading"><h2>原片标记</h2><span id="verdict-badge" class="format">待人工审片</span></div>
+          <label class="field">动作场景<select id="scenario"><option value="serve">发球</option><option value="groundstroke">底线击球</option></select></label>
+          <p id="scenario-hint" class="muted"></p>
+          <fieldset><legend>在原片上添加标记</legend><div class="mark-types"><button data-kind="racket" aria-pressed="true">球拍</button><button data-kind="limb" aria-pressed="false">肢体</button><button data-kind="technique" aria-pressed="false">技术动作</button></div></fieldset>
+          <label id="joint-switch" class="joint-switch" hidden><input id="show-joints" type="checkbox" checked /> 显示模型关节点</label>
+          <p id="marker-help" class="muted">点选照片落点，选择已有标记可修改或移除。</p>
+          <div id="marker-editor" hidden><label class="field"><span id="marker-name"></span><input id="marker-note" maxlength="250" placeholder="记录该位置的可见细节" /></label>
+            <div class="actions"><button id="move-marker">重新定位</button><button id="delete-marker">移除</button><button id="finish-marker">完成标记</button></div></div>
+          <label class="field">审片意见<textarea id="review-comment" maxlength="1200" rows="2" placeholder="记录发布前需要保留或修改的细节"></textarea></label>
+          <div class="decisions"><button id="pass">人工确认通过</button><button id="reject">退回修改</button></div>
+          <button id="export-review" class="button subtle wide"><i data-icon="download"></i>下载审片记录 JSON</button>
+        </div>
+      </section>
+    </div>
+    <section class="panel evidence" aria-labelledby="evidence-heading">
+      <div class="evidence-head"><div class="scan-icon"><i data-icon="scan"></i></div>
+        <div><div class="evidence-title"><h2 id="evidence-heading">姿态证据</h2><span class="format" id="analysis-state">未分析</span></div>
+        <p id="engine-hint"></p></div>
+        <button id="analyze" class="button outline" disabled><i data-icon="scan"></i><span>分析当前照片</span></button>
+      </div>
+      <div id="evidence-body" aria-live="polite" hidden></div>
+      <p id="joint-detail" role="status" hidden></p>
+    </section>
+  </main>
+  <script type="module" src="./src/tennis.js"></script>
+</body>
+</html>
