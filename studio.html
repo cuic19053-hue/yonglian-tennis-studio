@@ -96,6 +96,12 @@
           <div class="decisions"><button id="pass">人工确认通过</button><button id="reject">退回修改</button></div>
           <button id="export-review" class="button subtle wide"><i data-icon="download"></i>下载审片记录 JSON</button>
         </div>
+        <section id="delivery-panel" aria-labelledby="delivery-heading">
+          <div><h2 id="delivery-heading">制片交付</h2><strong id="delivery-state">审片稿</strong></div>
+          <p>成片 PNG、中文审片单和标记数据随包交付。</p>
+          <button id="export-package" class="button wide" disabled><i data-icon="download"></i>下载交付包 ZIP</button>
+          <small id="delivery-message" role="status"></small>
+        </section>
       </section>
     </div>
 

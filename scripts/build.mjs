@@ -4,6 +4,7 @@ import { build } from "vite";
 
 const root = new URL("../", import.meta.url);
 const template = await readFile(new URL("studio.html", root), "utf8");
+const zipLicense = await readFile(new URL("node_modules/fflate/LICENSE", root), "utf8");
 const css = await readFile(new URL("src/tennis.css", root), "utf8");
 const [{ output }] = await build({
   root: fileURLToPath(root),
@@ -20,7 +21,7 @@ if (!template.includes(cssTag) || !template.includes(jsTag)) {
   throw new Error("制片页面缺少样式或脚本入口。");
 }
 const js = output.find(item => item.type === "chunk" && item.isEntry).code;
-const html = template.replace(cssTag, () => "<style>" + css + "</style>")
+const html = template.replace("</head>", () => "<!-- fflate\n" + zipLicense + "\n-->\n</head>").replace(cssTag, () => "<style>" + css + "</style>")
   .replace(jsTag, () => "<script>" + js.replaceAll("</script", "<\\/script") + "</script>");
 const temporary = new URL(".index-" + process.pid + ".tmp", root);
 await writeFile(temporary, html);

@@ -1,3 +1,4 @@
+import { zipSync, strToU8 } from "../node_modules/fflate/esm/browser.js";
 import { historyList } from "./workspace-history.js";
 import { clamp, frameMetrics, photoPlacement, positionPhoto, defaultFrame, fitPhoto, zoomPhoto, inPoster, sourceOutline } from "./tennis-framing.js";
 import { paintPoster, references } from "./tennis-poster.js";
@@ -31,6 +32,8 @@ const engineHint = offline ? "离线文件模式 · 可在原片上人工标记�
 $("engine-hint").textContent = engineHint;
 const kindLabels = { racket: "球拍", limb: "肢体", technique: "技术动作" };
 const decisions = { pending: "待人工审片", pass: "人工已确认", reject: "已退回修改" };
+const deliveryStates = {pending:"审片稿", pass:"人工审定稿", reject:"退修稿"};
+let packaging = false;
 const initialAnalysis = () => ({ status: "idle", engine: null, people: null, message: "" });
 let frameOpen = false, drag = null;
 let source = null, lastFile = null, loadVersion = 0, loading = false;
@@ -120,6 +123,9 @@ function setDecision(value, at = null) {
   decision = value;
   decidedAt = value === "pending" ? null : at ?? new Date().toISOString();
   $("verdict-badge").textContent = decisions[value];
+  $("delivery-state").textContent = deliveryStates[value];
+  $("delivery-panel").dataset.decision = value;
+  $("delivery-message").textContent = "";
 }
 function activeFrame() { return source.framings[source.format]; }
 function selectFormat(format) {
@@ -239,6 +245,7 @@ function renderBusy() {
   $("save-current").disabled = disabled;
   $("adjust-frame").disabled = disabled;
   $("export-poster").disabled = disabled;
+  $("export-package").disabled = disabled || packaging;
   $("view-poster").disabled = disabled;
   $("export-review").disabled = disabled;
   $("analyze").disabled = disabled || offline || analysis.status === "running";
@@ -623,9 +630,9 @@ $("export-poster").onclick = async () => {
     download(await pngBlob($("poster")), name + "-poster.png"); notice("海报 PNG 已生成。");
   } catch (error) { notice(error.message); }
 };
-$("export-review").onclick = () => {
+function reviewRecord() {
   const { ref, image, file } = source;
-  const record = {
+  return {
     schema:"mt02-tennis-review/v1",
     image:{
       name:file?.name ?? ref.work, width:image.naturalWidth, height:image.naturalHeight,
@@ -639,8 +646,58 @@ $("export-review").onclick = () => {
     pose:{ ...analysis, hints:analysis.people ? evidenceHints(analysis.people, $("scenario").value, confidenceLabel()) : [] },
     review:{ decision, confirmed:decision === "pass", decidedAt, markers:marks.map(mark => ({...mark, inPoster:inPoster(mark,placement())})), comment:$("review-comment").value },
   };
-  download(new Blob([JSON.stringify(record,null,2)],{ type:"application/json" }),fileStem() + "-review.json");
+}
+$("export-review").onclick = () => {
+  download(new Blob([JSON.stringify(reviewRecord(),null,2)],{ type:"application/json" }),fileStem() + "-review.json");
   notice("审片记录 JSON 已生成。");
+};
+function deliverySheet(record) {
+  const {image, poster, review} = record;
+  const credit = image.credit;
+  const lines = [
+    poster.title || "无标题海报",
+    deliveryStates[review.decision] + " · " + poster.width + " × " + poster.height + " px",
+    "",
+    "活动日期　" + (poster.date || "未填写"),
+    "来源影像　" + image.name,
+    "摄影与许可　" + (credit.statement || [credit.artist, credit.license].filter(Boolean).join(" · ") || "未填写"),
+    ...[credit.source, credit.licenseUrl].filter(Boolean),
+    "",
+    "人工审片　" + decisions[review.decision],
+    "审片时间　" + (review.decidedAt || "尚无决定"),
+    "审片意见　" + (review.comment || "未填写"),
+    "原片标记　" + review.markers.length + " 处",
+  ];
+  for (const mark of review.markers) {
+    lines.push("#" + mark.id + " " + kindLabels[mark.kind] + " · " + (mark.inPoster ? "成片内" : "成片外") + " · " + (mark.note || "无备注"));
+  }
+  return lines.join("\n") + "\n";
+}
+$("export-package").onclick = async () => {
+  if (loading || !source || packaging) return;
+  packaging = true;
+  $("export-package").disabled = true;
+  $("delivery-message").textContent = "正在整理交付包…";
+  try {
+    const record = structuredClone(reviewRecord());
+    const {title, width, height} = record.poster;
+    const label = deliveryStates[record.review.decision];
+    const name = (title || fileStem()).replace(/[\\/:*?"<>|]/g, "_");
+    // Capture pixels and metadata from the same edit before yielding to another interaction.
+    const png = await pngBlob($("poster"));
+    const archive = zipSync({
+      [label + ".png"]:new Uint8Array(await png.arrayBuffer()),
+      "审片交付单.txt":strToU8(deliverySheet(record)),
+      "审片记录.json":strToU8(JSON.stringify(record, null, 2)),
+    }, {level:0});
+    download(new Blob([archive], {type:"application/zip"}), name + "-" + width + "x" + height + "-" + label + ".zip");
+    $("delivery-message").textContent = "已生成" + label + "交付包";
+  } catch (error) {
+    $("delivery-message").textContent = "生成交付包失败，可重试。" + error.message;
+  } finally {
+    packaging = false;
+    renderBusy();
+  }
 };
 $("save-current").onclick = () => void saveCurrent("保存当前制片", true);
 

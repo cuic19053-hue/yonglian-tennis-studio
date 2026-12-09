@@ -1,5 +1,6 @@
 // npm run test:browser uses the built index.html. TEST_URL can point to a
 // published Pages project (including its subpath). CHROME_PATH overrides Chrome.
+import { unzipSync, strFromU8 } from "fflate";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
@@ -723,4 +724,28 @@ for (const mobile of [false,true]) test("MT02 poster formats fit the whole prese
   }
   await page.fill("#event-title","赛后精选");
   assert.equal((await review(page)).poster.title,"赛后精选");
+});
+
+test("delivery ZIP includes the same poster, decision, attribution and handover notes through edits", async t => {
+  const page = await openStudio(t, entry, {mobile:true});
+  await page.locator('[data-format="portrait"]').click();
+  await page.locator("#review-tab").click();
+  await page.locator("#review-comment").fill("请保留球拍上沿");
+  await page.locator("#reject").click();
+  async function check(label, decision) {
+    const archive = unzipSync(await download(page, "#export-package", "-1080x1350-" + label + ".zip"));
+    const png = Buffer.from(archive[label + ".png"]);
+    assert.equal(png.readUInt32BE(16),1080);
+    assert.equal(png.readUInt32BE(20),1350);
+    const record = JSON.parse(strFromU8(archive["审片记录.json"]));
+    assert.equal(record.review.decision,decision);
+    const sheet = strFromU8(archive["审片交付单.txt"]);
+    for (const text of [label, "请保留球拍上沿", record.image.credit.artist, record.image.credit.license]) assert.ok(sheet.includes(text));
+  }
+  await check("退修稿","reject");
+  await page.locator("#pass").click();
+  await check("人工审定稿","pass");
+  await page.locator("#edit-tab").click();
+  await page.locator("#event-title").fill("双打决赛");
+  await check("审片稿","pending");
 });

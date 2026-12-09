@@ -219,3 +219,13 @@ legend { font-size: 12px; font-weight: 650; margin: 0 0 8px; padding: 0; }
   .poster-formats button { padding-inline:6px; }
   #view-poster { padding-inline:10px; }
 }
+
+#delivery-panel { margin:0 18px 18px; padding:13px 14px; background:#eef3e9; border:1px solid #c3d5bd; border-radius:6px; }
+#delivery-panel > div { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#delivery-heading { font-size:16px; margin:0; }
+#delivery-state { font-size:12px; padding:3px 7px; border-radius:3px; color:#785011; background:#fff1c7; }
+#delivery-panel[data-decision=pass] #delivery-state { color:white; background:#236343; }
+#delivery-panel[data-decision=reject] #delivery-state { color:#843b28; background:#ffe1d5; }
+#delivery-panel p, #delivery-message { color:#465c50; font-size:12px; margin:6px 0 9px; }
+#delivery-message:not(:empty) { display:block; margin-bottom:0; }
+#export-package { background:#173e32; color:white; }

@@ -29,6 +29,8 @@ export function createStudioServer({ dev = false } = {}) {
         resource = dev ? "studio.html" : "index.html";
       } else if (/^\/vision-pose\/[a-zA-Z0-9][\w.-]*$/.test(path) || path === "/SOURCES.md") {
         resource = path.slice(1);
+      } else if (dev && path === "/node_modules/fflate/esm/browser.js") {
+        resource = path.slice(1);
       } else if (dev && /^\/src\/(?:workspace-(?:store|history)\.js|tennis[\w-]*\.(?:js|css)|assets\/tennis-[\w-]+\.jpg)$/.test(path)) {
         resource = path.slice(1);
       } else {
