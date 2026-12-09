@@ -1,3 +1,4 @@
+import { photoWindow, photoPlacement } from "./tennis-framing.js";
 // The photograph is cropped only for the poster. Review always uses the full source.
 export const references = {
   serve: {
@@ -55,58 +56,59 @@ export function paintPoster(canvas, source, design) {
   const width = canvas.width, height = canvas.height;
   c.fillStyle = base; c.fillRect(0, 0, width, height);
 
-  // Use a diagonal photo window, retaining the complete candidate in the proofing view.
-  c.save(); c.beginPath();
-  c.moveTo(811,0); c.lineTo(width,0); c.lineTo(width,932); c.lineTo(490,932); c.closePath(); c.clip();
-  const windowX = 490, windowWidth = width - windowX, windowHeight = 932;
-  const scale = Math.max(windowWidth / image.naturalWidth, windowHeight / image.naturalHeight);
-  const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-  const photoX = Math.max(width - w, Math.min(windowX, 1090 - w * (ref?.focus ?? 0.5)));
-  c.drawImage(image, photoX, (windowHeight-h)*0.5, w, h);
-  const fade = c.createLinearGradient(0,570,0,932);
-  fade.addColorStop(0,"#06161200"); fade.addColorStop(1,"#061612c7");
-  c.fillStyle = fade; c.fillRect(windowX,570,windowWidth,362); c.restore();
-
-  // Original typographic composition and court linework.
+  const placement = photoPlacement(source.metrics, design.framing);
   c.save();
-  for (let x=-350; x<650; x+=55) line(c, x, 932, x+161, 470, "#ccebb41b", 1.5);
-  for (let y=630; y<=932; y+=57) line(c, 0,y, 490+(932-y)*.344,y,"#ccebb41b",1.5);
+  c.beginPath();
+  photoWindow.forEach(({x,y}, i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+  c.closePath(); c.clip();
+  c.fillStyle = shadow; c.fillRect(0,0,width,height);
+  c.drawImage(image, placement.left, placement.top, placement.width, placement.height);
   c.restore();
-  line(c,817,0,496,932,accent,10);
+
+  // Keep title, rule and all template graphics outside the actual photo area.
+  const [topEdge, , , bottomEdge] = photoWindow;
+  c.save(); c.beginPath(); c.moveTo(0,0); c.lineTo(topEdge.x,topEdge.y);
+  c.lineTo(bottomEdge.x,bottomEdge.y); c.lineTo(0,bottomEdge.y); c.closePath(); c.clip();
+  for (let x=-350; x<650; x+=55) line(c, x, 932, x+161, 470, "#ccebb41b", 1.5);
+  for (let y=630; y<=932; y+=57) line(c, 0,y, 700,y,"#ccebb41b",1.5);
+  line(c,topEdge.x,topEdge.y,bottomEdge.x,bottomEdge.y,accent,14);
   c.fillStyle = accent; c.fillRect(57,59,53,5);
   c.fillStyle = "#f1f6e9"; c.font = '600 20px ' + mono;
   c.fillText("BASELINE   /   PHOTO SERIES",57,109);
   c.save(); c.translate(41,0); c.transform(1,0,-.065,1,0,0);
   c.font = '1000 157px "Arial Black", "Helvetica Neue", Arial, sans-serif';
-  c.fillStyle = "#faf9e9"; c.fillText("TENNIS",22,377,667);
+  c.fillStyle = "#faf9e9"; c.fillText("TENNIS",22,377,628);
   c.font = '1000 181px "Arial Black", "Helvetica Neue", Arial, sans-serif';
   c.fillStyle = accent; c.fillText("FORM",33,522,589); c.restore();
   const caption = design.scenario === "serve" ? "SERVE STUDY" : "GROUNDSTROKE STUDY";
   line(c,58,579,109,579,accent,3);
   c.fillStyle = "#e2ebd8"; c.font = '600 19px ' + mono; c.fillText(caption,126,587);
-  ball(c,117,798,52,accent,base);
-  for (let n=0;n<3;n++) line(c,35-n*13,837+n*9,66-n*11,820+n*9,accent,3);
+  ball(c,96,696,36,accent,base);
+  for (let n=0;n<3;n++) line(c,34-n*9,724+n*7,60-n*7,710+n*7,accent,2);
 
-  c.textAlign = "right"; c.fillStyle = "#fffdf2";
+  c.textAlign = "left"; c.fillStyle = "#fffdf2";
   if (design.title) {
-    let size = 52;
-    c.font = '800 ' + size + 'px ' + chinese;
-    while (c.measureText(design.title).width > 830 && size > 22) {
-      size--; c.font = '800 ' + size + 'px ' + chinese;
+    // Split lengthy event names across two lines in the type column.
+    const chars = Array.from(design.title);
+    const size = chars.length > 18 ? 25 : chars.length > 9 ? 36 : 48;
+    c.font = '750 ' + size + 'px ' + chinese;
+    let lineText = "", rows = [];
+    for (const char of chars) {
+      if (lineText && c.measureText(lineText + char).width > 427) { rows.push(lineText); lineText = ""; }
+      lineText += char;
     }
-    c.shadowColor = "#081812ad"; c.shadowBlur = 8;
-    c.fillText(design.title,width-48,design.date ? 824 : 868,830);
-    c.shadowBlur = 0;
+    rows.push(lineText);
+    rows.forEach((row, i) => c.fillText(row,57,832 - (rows.length-1-i)*(size+5),427));
   }
   if (design.date) {
-    c.fillStyle = accent; c.font = '600 27px ' + mono;
-    c.fillText(design.date.replaceAll("-","."),width-48,873);
+    c.fillStyle = accent; c.font = '600 23px ' + mono;
+    c.fillText(design.date.replaceAll("-","."),58,879);
   }
-
+  c.restore();
   c.textAlign = "left"; c.fillStyle = shadow; c.fillRect(0,932,width,68);
   c.fillStyle = "#e2eada"; c.font = '500 17px ' + mono;
   if (ref) {
-    c.fillText(ref.work + "  /  " + ref.artist + "  /  " + ref.license + "  /  cropped & typeset",28,960);
+    c.fillText(ref.work + "  /  " + ref.artist + "  /  " + ref.license + "  /  framed & typeset",28,960);
     c.fillStyle = "#c2cfbb"; c.font = '500 15px ' + mono;
     c.fillText(ref.sourceShort + "   ·   " + ref.licenseUrl.replace("https://",""),28,984);
   } else if (source.creditLine) {

@@ -11,30 +11,41 @@
 <body>
   <header class="mast"><div class="mast-inner">
     <a class="brand" href="#studio"><i data-icon="ball"></i><span>底线制片室<small>BASELINE STUDIO</small></span></a>
-    <nav aria-label="工作台导航"><a href="#preview-heading">海报预览</a><a href="#evidence-heading">姿态证据</a></nav>
     <span class="private"><i data-icon="shield"></i> 本机处理</span>
   </div></header>
   <main id="studio">
     <header class="page-head">
       <div><p class="kicker"><span></span> MT02 <b>/</b> TENNIS POSTER STUDIO</p>
         <h1>网球海报工作台</h1>
-        <p class="intro">编排赛事海报，在发布前逐点核对照片中的动作与构图。</p></div>
-      <div class="upload-block"><label class="button primary upload" for="photo-upload"><i data-icon="upload"></i> 导入授权照片
+        <p class="intro">调整成片取景，在原片上核对球拍与动作。</p></div>
+      <div class="head-actions"><label class="button primary upload" for="photo-upload"><i data-icon="upload"></i> 导入授权照片
         <input id="photo-upload" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" /></label>
-        <small>JPG / PNG · 仅使用已获授权的影像</small></div>
+        <button id="analyze" class="button outline" disabled><i data-icon="scan"></i><span>分析原片</span></button></div>
     </header>
     <p id="notice" role="status" hidden></p>
     <div class="workspace">
       <section class="panel preview-panel" aria-labelledby="preview-heading">
-        <div class="panel-head"><h2 id="preview-heading"><i data-icon="frame"></i> 海报预览</h2>
-          <div class="switch" aria-label="预览模式"><button id="poster-view" aria-pressed="true">海报</button><button id="source-view" aria-pressed="false">原片</button></div></div>
+        <div class="panel-head">
+          <div class="tabs" aria-label="工作模式"><button id="edit-tab" aria-pressed="true"><i data-icon="frame"></i>海报编辑</button><button id="review-tab" aria-pressed="false"><i data-icon="scan"></i>原片审片</button></div>
+          <button id="adjust-frame" aria-expanded="false" aria-controls="frame-tools"><i data-icon="sliders"></i><span>调整取景</span></button>
+        </div>
+        <h2 class="sr-only" id="preview-heading">海报预览</h2>
         <div class="mat" id="preview-mat">
           <canvas id="poster" width="1500" height="1000" aria-label="合成海报预览"></canvas>
           <div id="proof-frame" hidden><div id="proof-photo" tabindex="0" aria-label="原片标记区，可用方向键移动光标，回车落点">
-            <img id="source-image" alt="当前候选照片完整原片" draggable="false" /><div id="points"></div><span id="cursor" hidden>＋</span>
+            <img id="source-image" alt="当前候选照片完整原片" draggable="false" /><svg id="crop-overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path id="crop-shade" fill-rule="evenodd"/><path id="crop-edge" fill="none" vector-effect="non-scaling-stroke"/></svg><div id="points"></div><span id="cursor" hidden>＋</span>
           </div></div>
         </div>
-        <div class="preview-foot"><span><i data-icon="image"></i><b id="photo-label">载入实拍样片…</b></span><span class="mono" id="dimension">1500 × 1000 PX</span></div>
+        <div class="crop-bar"><span id="coverage"></span><label id="mask-switch" hidden><input type="checkbox" id="show-crop" checked /> 标暗成片画外区域</label></div>
+        <section class="frame-tools" id="frame-tools" aria-label="海报取景" hidden>
+          <div class="frame-head"><strong>照片取景</strong><div class="frame-presets"><button id="fit-photo">完整入画</button><button id="fill-photo">填满画窗</button><button id="reset-frame">复位</button></div></div>
+          <div class="sliders">
+            <label>缩放 <output id="zoom-value" for="frame-zoom"></output><input id="frame-zoom" type="range" min="0" max="100" step="1" /></label>
+            <label>水平移图 <output id="x-value" for="frame-x"></output><input id="frame-x" type="range" min="-100" max="100" /></label>
+            <label>垂直移图 <output id="y-value" for="frame-y"></output><input id="frame-y" type="range" min="-100" max="100" /></label>
+          </div><p class="muted" id="drag-help">可直接拖动海报内的照片。完整入画会保留四边。</p>
+        </section>
+        <div class="preview-foot" id="preview-foot"><span><i data-icon="image"></i><b id="photo-label">载入实拍样片…</b></span><span class="preview-state"><span class="format" id="verdict-badge">待人工审片</span><span class="mono" id="dimension">1500 × 1000 PX</span></span></div>
         <div class="credits"><span id="asset-credit"></span>
           <label class="field" id="upload-credit-field" hidden>摄影署名与使用许可 <span class="optional">选填 · 最多 72 字</span>
             <input id="upload-credit" type="text" maxlength="72" placeholder="例如：摄影 王宁 · 经摄影者授权用于本次活动" />
@@ -42,7 +53,6 @@
         </div>
       </section>
       <section class="panel settings" aria-label="制片工具">
-        <div class="tabs" aria-label="工作模式"><button id="edit-tab" aria-pressed="true"><i data-icon="sliders"></i>海报编辑</button><button id="review-tab" aria-pressed="false"><i data-icon="scan"></i>人工审片</button></div>
         <div id="edit-tools" class="tool-body">
           <div class="section-heading"><h2>版面设置</h2><span class="format">横版 3:2</span></div>
           <label class="field">候选影像<select id="candidate"><option value="serve">发球 · Ernests Gulbis 实拍样片</option><option value="groundstroke">底线正手 · Andy Murray 实拍样片</option></select></label>
@@ -54,7 +64,8 @@
           <button id="export-poster" class="button primary wide" disabled><i data-icon="download"></i>导出海报 PNG</button>
         </div>
         <div id="review-tools" class="tool-body" hidden>
-          <div class="section-heading"><h2>原片标记</h2><span id="verdict-badge" class="format">待人工审片</span></div>
+          <div class="section-heading"><h2>原片标记</h2></div>
+          <div class="review-evidence"><div class="evidence-title"><h3 id="evidence-heading">原片姿态证据</h3><span class="format" id="analysis-state">未分析</span></div><p class="muted" id="engine-hint"></p><div id="evidence-body" aria-live="polite" hidden></div><p id="joint-detail" role="status" hidden></p></div>
           <label class="field">动作场景<select id="scenario"><option value="serve">发球</option><option value="groundstroke">底线击球</option></select></label>
           <p id="scenario-hint" class="muted"></p>
           <fieldset><legend>在原片上添加标记</legend><div class="mark-types"><button data-kind="racket" aria-pressed="true">球拍</button><button data-kind="limb" aria-pressed="false">肢体</button><button data-kind="technique" aria-pressed="false">技术动作</button></div></fieldset>
@@ -68,15 +79,7 @@
         </div>
       </section>
     </div>
-    <section class="panel evidence" aria-labelledby="evidence-heading">
-      <div class="evidence-head"><div class="scan-icon"><i data-icon="scan"></i></div>
-        <div><div class="evidence-title"><h2 id="evidence-heading">姿态证据</h2><span class="format" id="analysis-state">未分析</span></div>
-        <p id="engine-hint"></p></div>
-        <button id="analyze" class="button outline" disabled><i data-icon="scan"></i><span>分析当前照片</span></button>
-      </div>
-      <div id="evidence-body" aria-live="polite" hidden></div>
-      <p id="joint-detail" role="status" hidden></p>
-    </section>
+
   </main>
   <script type="module" src="./src/tennis.js"></script>
 </body>

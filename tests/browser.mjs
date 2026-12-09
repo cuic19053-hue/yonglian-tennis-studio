@@ -256,3 +256,60 @@ test("static browser model detects the athlete and returns no people for a blank
   await page.waitForFunction(() => document.querySelector("#photo-label").textContent === "blank.png");
   assert.deepEqual(await analyze(page, "MediaPipe Pose Landmarker Lite"), []);
 });
+
+test("framing keeps preview, exported PNG, original coordinates and review coverage in sync", async t => {
+  const page = await openStudio(t);
+  assert.equal(await page.locator("#verdict-badge").count(), 1);
+  const original = await review(page);
+  const photo = page.locator("#proof-photo");
+  await photo.click({position:{x:3,y:3}});
+  await page.click("#pass");
+  const before = await review(page);
+  assert.ok(before.review.confirmed);
+  assert.equal(await page.locator("#verdict-badge").innerText(), "人工已确认");
+  assert.equal(before.review.markers[0].inPoster, false);
+  const {x,y} = before.review.markers[0];
+  await page.uncheck("#show-crop");
+  assert.ok(await page.locator("#crop-overlay").isHidden());
+  await page.check("#show-crop");
+
+  await page.click("#adjust-frame");
+  await page.click("#fit-photo");
+  assert.match(await page.locator("#coverage").innerText(), /完整入画/);
+  assert.equal(await page.locator("#verdict-badge").innerText(), "待人工审片");
+  const canvas = page.locator("#poster");
+  const preview = await canvas.evaluate(el => el.toDataURL("image/png").split(",")[1]);
+  assert.deepEqual(await poster(page), Buffer.from(preview,"base64"));
+  const fit = await review(page);
+  pending(fit);
+  assert.equal(fit.review.markers[0].inPoster, true);
+  assert.deepEqual([fit.review.markers[0].x, fit.review.markers[0].y], [x,y]);
+  assert.equal(fit.poster.visibleSourcePolygon.length, 4);
+
+  await page.click("#adjust-frame");
+  const zoom = page.locator("#frame-zoom");
+  await zoom.focus(); await zoom.press("End");
+  for (const id of ["frame-x","frame-y"]) {
+    const slider = page.locator("#" + id); await slider.focus(); await slider.press("Home");
+    await slider.press("ArrowRight");
+  }
+  const rect = await canvas.boundingBox();
+  const startX = rect.x + rect.width * .79, startY = rect.y + rect.height * .4;
+  const priorX = await page.locator("#frame-x").inputValue();
+  await page.mouse.move(startX,startY); await page.mouse.down();
+  await page.mouse.move(startX+48,startY+35,{steps:4}); await page.mouse.up();
+  assert.notEqual(await page.locator("#frame-x").inputValue(), priorX);
+  const dragged = await review(page);
+  assert.equal(dragged.poster.framing.zoom,3);
+  assert.notDeepEqual(dragged.poster.visibleSourcePolygon,fit.poster.visibleSourcePolygon);
+  await page.click("#adjust-frame"); await page.click("#reset-frame");
+  assert.deepEqual((await review(page)).poster.framing, original.poster.framing);
+
+  await page.click("#adjust-frame"); await zoom.focus(); await zoom.press("End");
+  await page.selectOption("#candidate","groundstroke");
+  await page.waitForFunction(() => document.querySelector("#photo-label").textContent.includes("Murray"));
+  const portrait = await review(page);
+  assert.equal(portrait.review.markers.length,0);
+  assert.ok(portrait.poster.framing.zoom < 1);
+  assert.match(await page.locator("#coverage").innerText(), /完整入画/);
+});

@@ -1,3 +1,4 @@
+import { clamp, frameMetrics, photoPlacement, positionPhoto, defaultFrame, fitPhoto, zoomPhoto, inPoster, sourceOutline } from "./tennis-framing.js";
 import { paintPoster, references } from "./tennis-poster.js";
 import { names, scenarios, validatePeople, evidenceHints, lowThreshold } from "./tennis-evidence.js";
 import { detectTennisPose } from "./tennis-web-pose.js";
@@ -27,6 +28,7 @@ $("engine-hint").textContent = engineHint;
 const kindLabels = { racket: "球拍", limb: "肢体", technique: "技术动作" };
 const decisions = { pending: "待人工审片", pass: "人工已确认", reject: "已退回修改" };
 const initialAnalysis = () => ({ status: "idle", engine: null, people: null, message: "" });
+let frameOpen = false, drag = null;
 let source = null, lastFile = null, loadVersion = 0, loading = false;
 let mode = "edit", palette = "court", kind = "racket", analysis = initialAnalysis();
 let marks = [], nextId = 1, selected = null, moving = false, keyboardPoint = {x:.5,y:.5};
@@ -43,23 +45,82 @@ function setDecision(value) {
   $("verdict-badge").textContent = decisions[value];
 }
 function design() {
-  return { palette, scenario: $("scenario").value, title: $("event-title").value.trim(), date: $("event-date").value };
+  return { palette, framing:source.frame, scenario: $("scenario").value, title: $("event-title").value.trim(), date: $("event-date").value };
 }
 function redraw() { if (source) paintPoster($("poster"), source, design()); }
 function changeDesign() { setDecision("pending"); redraw(); }
+function placement() { return photoPlacement(source.metrics, source.frame); }
+function updateCoverage() {
+  if (!source) return;
+  const p = placement(), polygon = sourceOutline(p);
+  const path = polygon.length ? polygon.map(({x,y}, i) => (i ? "L" : "M") + x + "," + y).join(" ") + "Z" : "";
+  $("crop-edge").setAttribute("d", path);
+  $("crop-shade").setAttribute("d", "M0,0 H1 V1 H0 Z " + path);
+  $("crop-overlay").toggleAttribute("hidden", !$("show-crop").checked);
+  const area = polygon.reduce((sum, a, i) => {
+    const b = polygon[(i+1) % polygon.length];
+    return sum + a.x*b.y - b.x*a.y;
+  }, 0) / 2;
+  const percentage = Math.abs(area) * 100;
+  const whole = [[0,0],[1,0],[1,1],[0,1]].every(([x,y]) => inPoster({x,y},p));
+  const parts = [whole ? "原片完整入画" : "成片保留约 " + Math.min(99,Math.round(percentage)) + "% 原片"];
+  let outside = false;
+  for (const [label, points] of [["关节",analysis.people?.flatMap(person => person.joints) ?? []],["标记",marks]]) {
+    if (!points.length) continue;
+    const count = points.filter(point => !inPoster(point, p)).length;
+    outside ||= count > 0;
+    parts.push(count ? count + " 个" + label + "在画外" : points.length + " 个" + label + "入画");
+  }
+  $("coverage").textContent = parts.join(" · ");
+  $("coverage").dataset.outside = String(outside);
+}
+function updateFrameControls() {
+  const open = frameOpen && mode === "edit" && Boolean(source);
+  $("frame-tools").hidden = !open;
+  $("adjust-frame").setAttribute("aria-expanded", String(open));
+  $("adjust-frame").querySelector("span").textContent = open ? "收起取景" : "调整取景";
+  $("poster").classList.toggle("adjusting", open);
+  if (!source) return;
+  const { metrics, frame } = source, p = placement();
+  const percent = Math.max(0.1,Math.round(frame.zoom * 1000)/10) + "%";
+  $("zoom-value").textContent = percent;
+  $("frame-zoom").value = 100 * Math.log(frame.zoom / metrics.minZoom) / Math.log(3 / metrics.minZoom);
+  $("frame-zoom").setAttribute("aria-valuetext", percent);
+  for (const [axis, travel] of [["x",p.travelX], ["y",p.travelY]]) {
+    const input = $("frame-" + axis), amount = Math.round(frame[axis]*200 - 100);
+    input.value = amount; input.disabled = travel < .01;
+    const label = input.disabled ? "贴边" : amount === 0 ? "居中" : (amount > 0 ? "+" : "") + amount;
+    $(axis + "-value").textContent = label; input.setAttribute("aria-valuetext", label);
+  }
+}
+function applyFrame(next) {
+  if (!source || loading) return;
+  const prior = source.frame;
+  if (["x","y","zoom"].every(key => Math.abs(prior[key] - next[key]) < 1e-9)) return;
+  $("joint-detail").hidden = true;
+  source.frame = next; changeDesign(); updateFrameControls(); updateCoverage();
+}
+function endDrag() {
+  if (!drag) return;
+  const id = drag.id; drag = null;
+  if ($("poster").hasPointerCapture(id)) $("poster").releasePointerCapture(id);
+  $("poster").classList.remove("dragging");
+}
 function drawModes() {
   const review = mode === "review";
   $("edit-tools").hidden = review;
   $("review-tools").hidden = !review;
   $("poster").hidden = review;
   $("proof-frame").hidden = !review;
-  $("preview-heading").lastChild.textContent = review ? " 原片审查" : " 海报预览";
+  $("preview-heading").textContent = review ? "原片审查" : "海报预览";
+  $("mask-switch").hidden = !review; updateFrameControls();
   $("dimension").textContent = review && source ? source.image.naturalWidth + " × " + source.image.naturalHeight + " PX" : "1500 × 1000 PX";
   pressed($("edit-tab"), !review); pressed($("review-tab"), review);
-  pressed($("poster-view"), !review); pressed($("source-view"), review);
+
 }
 function setMode(next) {
-  mode = next; drawModes();
+  endDrag(); mode = next; drawModes();
+  if (next === "review" && source) renderMarks();
   if (next === "edit") $("cursor").hidden = true;
 }
 function renderCredit() {
@@ -71,10 +132,11 @@ function renderCredit() {
     const a = document.createElement("a");
     a.textContent = label; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
   }
-  box.append("摄影 ",ref.artist," · ",link(ref.license, ref.licenseUrl)," · ",link("作品来源", ref.source)," · 海报经裁切与原创排版");
+  box.append("摄影 ",ref.artist," · ",link(ref.license, ref.licenseUrl)," · ",link("作品来源", ref.source)," · 原创海报取景与排版");
 }
 function renderBusy() {
   const disabled = !source || loading;
+  $("adjust-frame").disabled = disabled;
   $("export-poster").disabled = disabled;
   $("export-review").disabled = disabled;
   $("analyze").disabled = disabled || offline || analysis.status === "running";
@@ -100,7 +162,11 @@ async function loadCandidate(key, file = null) {
     if (version !== loadVersion) return;
     controller?.abort();
     if (source?.objectUrl) URL.revokeObjectURL(source.objectUrl);
-    source = { key, image, ref, file, objectUrl: file ? url : null };
+    endDrag();
+    const metrics = frameMetrics(image);
+    const initialFrame = defaultFrame(metrics, image.naturalWidth >= image.naturalHeight ? ref?.focus : null);
+    source = { key, image, ref, file, objectUrl:file ? url : null, metrics, initialFrame, frame:initialFrame };
+    frameOpen = false; $("show-crop").checked = true;
     $("upload-credit-field").hidden = !file;
     if (file) {
       if (file !== lastFile) $("upload-credit").value = "";
@@ -139,7 +205,7 @@ function renderEvidence() {
   const { status, people, message, engine } = analysis;
   const stateLabels = {idle:"未分析",running:"分析中",error:"分析未完成",done:"已分析"};
   $("analysis-state").textContent = stateLabels[status];
-  $("analyze").querySelector("span").textContent = status === "running" ? "正在分析…" : status === "done" ? "重新分析" : "分析当前照片";
+  $("analyze").querySelector("span").textContent = status === "running" ? "正在分析…" : status === "done" ? "重新分析" : "分析原片";
   const box = $("evidence-body");
   box.replaceChildren();
   box.hidden = status === "idle";
@@ -228,19 +294,22 @@ function pointButton(point, className, label, click) {
 function renderMarks() {
   const layer = $("points");
   layer.replaceChildren();
+  updateCoverage();
+  const p = source && placement();
+  const status = point => inPoster(point, p) ? "入画" : "在成片画外";
   $("joint-switch").hidden = !analysis.people?.some(person => person.joints.length);
   layer.classList.toggle("hide-joints", !$("show-joints").checked);
   analysis.people?.forEach((person, index) => person.joints.forEach(joint => {
-    const label = "人物 " + (index+1) + " · " + (names[joint.name] ?? joint.name) + " · " + confidenceLabel() + " " + Math.round(joint.confidence*100) + "%";
-    layer.append(pointButton(joint, joint.confidence < lowThreshold ? "joint low" : "joint", label, () => {
+    const label = "人物 " + (index+1) + " · " + (names[joint.name] ?? joint.name) + " · " + confidenceLabel() + " " + Math.round(joint.confidence*100) + "% · " + status(joint);
+    layer.append(pointButton(joint, "joint" + (joint.confidence < lowThreshold ? " low" : "") + (inPoster(joint,p) ? "" : " outside"), label, () => {
       $("joint-detail").textContent = label + " · 原片坐标 (" + joint.x.toFixed(3) + ", " + joint.y.toFixed(3) + ")";
       $("joint-detail").hidden = false;
       $("marker-help").textContent = $("joint-detail").textContent;
     }));
   }));
   marks.forEach(mark => {
-    const label = "标记 " + mark.id + " · " + kindLabels[mark.kind];
-    const button = pointButton(mark, "manual" + (mark.id === selected ? " selected" : ""), label, () => {
+    const label = "标记 " + mark.id + " · " + kindLabels[mark.kind] + " · " + status(mark);
+    const button = pointButton(mark, "manual" + (inPoster(mark,p) ? "" : " outside") + (mark.id === selected ? " selected" : ""), label, () => {
       selected = mark.id; moving = false; chooseKind(mark.kind); renderMarks(); $("marker-note").focus();
     });
     button.textContent = mark.id; layer.append(button);
@@ -249,7 +318,7 @@ function renderMarks() {
   $("marker-editor").hidden = !current;
   $("marker-help").textContent = moving ? "点选原片上的新位置。" : "点选原片落点。选择数字可修改、移动或移除标记。";
   if (current) {
-    $("marker-name").textContent = "标记 " + current.id + " · " + kindLabels[current.kind] + " (" + current.x.toFixed(3) + ", " + current.y.toFixed(3) + ")";
+    $("marker-name").textContent = "标记 " + current.id + " · " + kindLabels[current.kind] + " · " + status(current) + " (" + current.x.toFixed(3) + ", " + current.y.toFixed(3) + ")";
     $("marker-note").value = current.note;
   }
 }
@@ -277,8 +346,52 @@ $("photo-upload").addEventListener("change", event => {
   if (file) void loadCandidate("upload", file);
 });
 $("candidate").addEventListener("change", event => void loadCandidate(event.target.value, event.target.value === "upload" ? lastFile : null));
-$("poster-view").onclick = $("edit-tab").onclick = () => setMode("edit");
-$("source-view").onclick = $("review-tab").onclick = () => setMode("review");
+$("edit-tab").onclick = () => setMode("edit");
+$("review-tab").onclick = () => setMode("review");
+// Keep controls beside the live canvas on desktop and immediately below it on phones.
+const wideLayout = matchMedia("(min-width: 721px)");
+function placeFrameTools() {
+  const anchor = wideLayout.matches ? $("edit-tools") : $("preview-foot");
+  anchor.before($("frame-tools"));
+}
+placeFrameTools();
+wideLayout.addEventListener("change", placeFrameTools);
+$("adjust-frame").onclick = () => {
+  frameOpen = mode === "review" || !frameOpen;
+  setMode("edit");
+};
+$("show-crop").onchange = updateCoverage;
+$("fit-photo").onclick = () => applyFrame(fitPhoto(source.metrics));
+$("fill-photo").onclick = () => applyFrame(zoomPhoto(source.metrics, source.frame, 1));
+$("reset-frame").onclick = () => applyFrame(source.initialFrame);
+$("frame-zoom").oninput = event => {
+  const min = source.metrics.minZoom;
+  applyFrame(zoomPhoto(source.metrics, source.frame, min * (3 / min) ** (event.target.valueAsNumber / 100)));
+};
+for (const axis of ["x","y"]) $("frame-" + axis).oninput = event => {
+  applyFrame({...source.frame, [axis]:(event.target.valueAsNumber + 100)/200});
+};
+$("poster").onpointerdown = event => {
+  if (!frameOpen || !source || loading || drag || event.button !== 0) return;
+  const canvas = $("poster"), rect = canvas.getBoundingClientRect(), p = placement();
+  const posterX = (event.clientX - rect.left) * canvas.width / rect.width;
+  const posterY = (event.clientY - rect.top) * canvas.height / rect.height;
+  const origin = {x:(posterX-p.left)/p.width, y:(posterY-p.top)/p.height};
+  if (origin.x !== clamp(origin.x) || origin.y !== clamp(origin.y) || !inPoster(origin,p)) return;
+  canvas.setPointerCapture(event.pointerId);
+  canvas.classList.add("dragging");
+  drag = { id:event.pointerId, startX:event.clientX, startY:event.clientY, placement:p, zoom:source.frame.zoom };
+};
+$("poster").onpointermove = event => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const rect = $("poster").getBoundingClientRect();
+  const left = drag.placement.left + (event.clientX-drag.startX) * $("poster").width / rect.width;
+  const top = drag.placement.top + (event.clientY-drag.startY) * $("poster").height / rect.height;
+  applyFrame(positionPhoto(source.metrics, drag.zoom, left, top));
+};
+for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
+  $("poster").addEventListener(type, event => { if (event.pointerId === drag?.id) endDrag(); });
+}
 $("analyze").onclick = analyze;
 $("show-joints").onchange = renderMarks;
 $("upload-credit").oninput = event => {
@@ -347,9 +460,9 @@ $("export-review").onclick = () => {
       }),
     },
     coordinates:"Original upright image; normalized x,y; origin at top left",
-    poster:{ ...design(), width:1500,height:1000, composition:"cropped photo with typographic template" },
+    poster:{ ...design(), visibleSourcePolygon:sourceOutline(placement()), width:1500,height:1000, composition:"photo in a diagonal window with separate typography" },
     pose:{ ...analysis, hints:analysis.people ? evidenceHints(analysis.people, $("scenario").value, confidenceLabel()) : [] },
-    review:{ decision, confirmed:decision === "pass", decidedAt, markers:marks, comment:$("review-comment").value },
+    review:{ decision, confirmed:decision === "pass", decidedAt, markers:marks.map(mark => ({...mark, inPoster:inPoster(mark,placement())})), comment:$("review-comment").value },
   };
   download(new Blob([JSON.stringify(record,null,2)],{ type:"application/json" }),fileStem() + "-review.json");
   notice("审片记录 JSON 已生成。");

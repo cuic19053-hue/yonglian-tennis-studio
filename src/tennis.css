@@ -120,3 +120,65 @@ legend { font-size: 12px; font-weight: 650; margin: 0 0 8px; padding: 0; }
   .evidence-head { flex-wrap: wrap; padding: 14px; } .evidence-head>div:nth-child(2) { flex: 1; } .evidence-head .button { width: 100%; }
 }
 @media (max-width: 390px) { nav { gap: 9px; } nav a { font-size: 11px; } }
+/* The canvas is both the active composition and the PNG export surface. */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mast-inner { min-height:59px; }
+.page-head { padding:24px 0 19px; }
+.head-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.head-actions .outline { background:#fdfef8; }
+.panel-head { padding:8px 14px; gap:6px; }
+.tabs { border:0; gap:4px; }
+.tabs button { flex:none; padding:10px 12px; border:0; border-radius:5px; }
+.tabs button[aria-pressed=true] { background:var(--green); color:white; }
+#adjust-frame { display:inline-flex; align-items:center; gap:6px; padding:9px 12px; background:#e8f2d5; border:1px solid #afc19c; font-size:13px; font-weight:650; }
+#adjust-frame[aria-expanded=true] { background:#234f3b; color:white; border-color:#234f3b; }
+#adjust-frame i { width:15px; height:15px; }
+#poster.adjusting { cursor:grab; touch-action:none; }
+#poster.dragging { cursor:grabbing; }
+.crop-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin:0 14px; padding:8px 0; border-bottom:1px solid var(--line); color:var(--muted); font-size:12px; }
+.crop-bar label { display:flex; align-items:center; gap:4px; }
+.crop-bar input { accent-color:var(--green); }
+#coverage[data-outside=true] { color:#8b4a11; font-weight:650; }
+.frame-tools { margin:8px 14px; padding:13px 14px; border:1px solid #c7d4ba; border-radius:8px; background:#f2f6eb; }
+.frame-head,.frame-presets { display:flex; align-items:center; gap:5px; }
+.frame-head { justify-content:space-between; }
+.frame-head strong { font-size:14px; }
+.frame-presets button { padding:6px 9px; font-size:12px; }
+.sliders { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:12px 0 4px; }
+.sliders label { display:block; font-size:12px; font-weight:650; }
+.sliders output { float:right; color:var(--muted); font-weight:400; }
+.sliders input { width:100%; height:26px; margin:0; accent-color:var(--green); }
+#crop-overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#crop-shade { fill:#111911; fill-opacity:.59; }
+#crop-edge { stroke:#daff70; stroke-width:2; }
+#points .outside { border-color:#b14f14; box-shadow:0 0 0 2px #ffe0a6; }
+.review-evidence { border:1px solid var(--line); padding:10px 12px; border-radius:7px; background:#f6f8f1; }
+.review-evidence h3 { font-size:13px; margin:0; }
+#evidence-body,#joint-detail { margin-top:7px; padding:8px 0 0; font-size:12px; }
+#evidence-body { max-height:200px; overflow:auto; }
+#upload-credit-field { margin-top:7px; }
+@media (max-width:720px) {
+  .mast-inner { min-height:48px; }
+  .private { display:inline-flex; }
+  .page-head { padding:15px 0 12px; gap:10px; }
+  .kicker { margin-bottom:5px; } .intro { margin-top:4px; }
+  .head-actions .button { padding:9px 12px; font-size:13px; }
+  .panel-head { padding:6px 8px; }
+  .tabs button { padding:9px 8px; gap:4px; }
+  #adjust-frame { padding:8px; }
+  .crop-bar,.frame-tools { margin-inline:8px; }
+  .frame-tools { padding:10px; }
+  .sliders { gap:5px; grid-template-columns:1fr; }
+  .sliders label { display:grid; grid-template-columns:72px minmax(0,1fr) 40px; align-items:center; gap:6px; }
+  .sliders output { order:3; text-align:right; }
+  .sliders input { height:30px; }
+  .frame-presets button { min-height:34px; }
+}
+.preview-state { display:flex; align-items:center; gap:8px; }
+@media (min-width:721px) {
+  .settings>.frame-tools { margin:12px 12px 0; }
+  .settings .sliders { grid-template-columns:1fr; gap:4px; }
+  .settings .sliders label { display:grid; grid-template-columns:62px minmax(0,1fr) 48px; align-items:center; gap:5px; }
+  .settings .sliders output { order:3; text-align:right; }
+  .settings .frame-head { flex-wrap:wrap; }
+}
