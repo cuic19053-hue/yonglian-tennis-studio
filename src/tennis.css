@@ -268,7 +268,8 @@ legend { margin-bottom:8px; }
 #zoom-control { gap:8px; flex:1 1 168px; max-width:370px; }
 #zoom-control button { width:31px; height:31px; border:1px solid var(--line); padding:0; flex:none; }
 #frame-zoom { flex:auto; width:0; }
-#zoom-value { font:13px/1.5 var(--mono); min-width:6ch; text-align:right; }
+/* Keep the track fixed while the percentage changes between 100% and 299.9%. */
+#zoom-value { font:13px/1.5 var(--mono); flex:none; width:6.1ch; text-align:right; }
 .frame-actions { gap:8px; margin-left:auto; }
 #adjust-frame[aria-expanded=true],#start-box[aria-pressed=true] { color:var(--green); border-color:#89b9a6; background:var(--soft); }
 #region-tools { gap:12px; font-size:12px; }
@@ -635,7 +636,7 @@ legend { margin-bottom:8px; }
   .frame-check { flex-wrap:wrap; }
   #frame-zoom { min-width:48px; }
   #zoom-control button { width:27px; }
-  #zoom-value { min-width:5ch; }
+  #zoom-value { font-size:10px; }
   .large-head { gap:5px; }
   .large-head button { padding-inline:12px; }
 }
