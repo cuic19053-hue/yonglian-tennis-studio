@@ -1,4 +1,5 @@
 import { photoPlacement } from "./tennis-framing.js";
+import { balancedLines, printField } from "./tennis-copy.js";
 // The photograph is cropped only for the poster. Review always uses the full source.
 export const references = {
   serve: {
@@ -50,49 +51,62 @@ function ball(c, x, y, r, fill, seam) {
   c.restore();
 }
 
-function wrapText(c, text, width) {
-  const rows = [];
-  let row = "";
-  for (const char of text) {
-    if (row && c.measureText(row + char).width > width) { rows.push(row); row = ""; }
-    row += char;
-  }
-  if (row) rows.push(row);
-  return rows;
+// Both poster drawing and the review record use these exact line breaks.
+// Keep only the latest measurements for each format while the user pans.
+let measureContext;
+const layouts = new Map();
+export function typeset(format,title,credit) {
+  const previous = layouts.get(format);
+  if (previous && previous.title===title && previous.credit===credit) return previous.layout;
+  const c = measureContext ??= document.createElement("canvas").getContext("2d");
+  const portrait = format==="portrait";
+  const event = printField("title",title).print;
+  const length = Array.from(event).length;
+  const size = portrait ? 92 : length > 18 ? 25 : length > 9 ? 36 : 48;
+  const width = portrait ? 992 : 427;
+  const measure = text=>c.measureText(text).width;
+  c.font = (portrait ? "800 " : "750 ") + size + "px " + chinese;
+  const titleLines = balancedLines(event,width,measure);
+  const titleSize = Math.floor(size*width/Math.max(width,...titleLines.map(measure)));
+  c.font = (portrait ? "500 20px " : "500 21px ") + chinese;
+  const creditLines = credit===null ? null : balancedLines(
+    printField("credit",credit).print || "摄影署名待补",portrait ? 792 : 1200,measure);
+  const layout = {titleLines,titleSize,creditLines};
+  layouts.set(format,{title,credit,layout});
+  return layout;
 }
 
-function paintPortrait(c, source, design, base, accent, shadow) {
+// Optional duplicate glyph pass for channel proof only. Never paint guides on the poster.
+function ink(c,trace,kind,...args) {
+  c.fillText(...args);
+  trace?.(c,kind,args);
+}
+
+function paintPortrait(c, source, design, base, accent, shadow, trace) {
   const {width, height, window} = source.metrics.layout;
   const photoBottom = window[2].y;
   const margin = 44, textWidth = width - margin * 2, footer = height - 110;
   c.textAlign = "left";
   ball(c, margin + 16, 41, 19, accent, base);
   c.fillStyle = "#fffdf2"; c.font = "bold 36px Arial, sans-serif";
-  c.fillText("BASELINE STUDIO", margin + 53, 54);
+  ink(c,trace,"题头","BASELINE STUDIO", margin + 53, 54);
   c.textAlign = "right"; c.fillStyle = accent; c.font = "600 25px " + mono;
-  c.fillText("TENNIS FORM", width - margin, 50);
+  ink(c,trace,"题头","TENNIS FORM", width - margin, 50);
 
   c.fillStyle = "#f7f6eb"; c.fillRect(0, photoBottom, width, footer - photoBottom);
   c.fillStyle = accent; c.fillRect(0, photoBottom, width, 9);
   const serve = design.scenario === "serve";
   c.textAlign = "left"; c.fillStyle = base; c.font = "bold 25px " + mono;
-  c.fillText(serve ? "SERVE STUDY" : "GROUNDSTROKE STUDY", margin, photoBottom + 60);
+  ink(c,trace,"题头",serve ? "SERVE STUDY" : "GROUNDSTROKE STUDY", margin, photoBottom + 60);
   if (design.date) {
-    c.textAlign = "right"; c.fillText(design.date.replaceAll("-", "."), width - margin, photoBottom + 60);
+    c.textAlign = "right"; ink(c,trace,"标题",design.date.replaceAll("-", "."), width - margin, photoBottom + 60);
   }
   line(c, margin, photoBottom + 82, width - margin, photoBottom + 82, base, 2);
-  // Keep the event name legible at phone size, including a full 32-character title.
-  const title = design.title || (serve ? "发球" : "底线击球");
-  let size = 92, rows;
-  do {
-    c.font = "800 " + size + "px " + chinese;
-    rows = wrapText(c, title, textWidth);
-    if (rows.length <= 2) break;
-    size -= 2;
-  } while (size >= 48);
+  const {titleLines:rows,titleSize:size,creditLines} = design.typesetting;
+  c.font = "800 " + size + "px " + chinese;
   c.textAlign = "left"; c.textBaseline = "middle";
   const center = (photoBottom + 82 + footer) / 2;
-  rows.forEach((row, i) => c.fillText(row, margin, center + (i - (rows.length - 1) / 2) * (size + 5)));
+  rows.forEach((row, i) => ink(c,trace,"标题",row, margin, center + (i - (rows.length - 1) / 2) * (size + 5),textWidth));
   c.textBaseline = "alphabetic";
 
   c.fillStyle = shadow; c.fillRect(0, footer, width, height - footer);
@@ -100,22 +114,36 @@ function paintPortrait(c, source, design, base, accent, shadow) {
   if (source.ref) {
     const ref = source.ref;
     c.font = "600 26px " + chinese;
-    c.fillText(ref.work + "   /   " + ref.artist + "   /   " + ref.license, margin, footer + 36, textWidth);
+    ink(c,trace,"署名",ref.work + "   /   " + ref.artist + "   /   " + ref.license, margin, footer + 36, textWidth);
     c.fillStyle = "#cbdbcf"; c.font = "500 20px " + mono;
-    c.fillText(ref.sourceShort, margin, footer + 67, textWidth);
-    c.fillText(ref.licenseUrl.replace("https://", ""), margin, footer + 94, textWidth);
+    ink(c,trace,"署名",ref.sourceShort, margin, footer + 67, textWidth-200);
+    ink(c,trace,"署名",ref.licenseUrl.replace("https://", "")+" · framed & typeset", margin, footer + 94, textWidth-200);
   } else {
-    const rows = wrapText(c, source.creditLine || "BASELINE STUDIO   /   TENNIS PHOTOGRAPHY", textWidth);
-    rows.forEach((row, i) => c.fillText(row, margin, footer + (rows.length === 1 ? 65 : 45 + i * 32)));
+    c.font = "500 20px " + chinese;
+    creditLines.forEach((row, i) => ink(c,trace,"署名",row, margin, footer + (creditLines.length === 1 ? 65 : 43 + i * 32),textWidth-200));
   }
 }
 
-export function paintPoster(canvas, source, design) {
+function stamp(c, review, right, baseline, accent, trace) {
+  if (!review) return;
+  c.save();
+  c.textAlign = "right"; c.fillStyle = accent;
+  c.font = "600 18px " + chinese;
+  ink(c,trace,"版号",{pending:"审片稿",reject:"退修稿",pass:"MT02"}[review.decision],right,baseline-24);
+  c.font = "600 16px " + mono;
+  ink(c,trace,"版号",review.id,right,baseline,175);
+  c.restore();
+}
+
+export function paintPoster(canvas, source, design, review, trace) {
   const {width, height, window:photoWindow} = source.metrics.layout;
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width; canvas.height = height;
   }
-  const c = canvas.getContext("2d");
+  // Keep rasterization stable for repeated PNG readback. In Chromium the
+  // accelerated path can change glyph antialiasing after a canvas resize.
+  const c = canvas.getContext("2d",{willReadFrequently:true});
+  c.textAlign = "left"; c.textBaseline = "alphabetic";
   const [base, accent, shadow] = colors[design.palette];
   const { image, ref } = source;
   c.fillStyle = base; c.fillRect(0, 0, width, height);
@@ -130,7 +158,8 @@ export function paintPoster(canvas, source, design) {
   c.restore();
 
   if (design.format === "portrait") {
-    paintPortrait(c, source, design, base, accent, shadow);
+    paintPortrait(c, source, design, base, accent, shadow, trace);
+    stamp(c,review,width-44,height-16,accent,trace);
     return;
   }
 
@@ -143,43 +172,38 @@ export function paintPoster(canvas, source, design) {
   line(c,topEdge.x,topEdge.y,bottomEdge.x,bottomEdge.y,accent,14);
   c.fillStyle = accent; c.fillRect(57,59,53,5);
   c.fillStyle = "#f1f6e9"; c.font = '600 20px ' + mono;
-  c.fillText("BASELINE   /   PHOTO SERIES",57,109);
+  ink(c,trace,"题头","BASELINE   /   PHOTO SERIES",57,109);
   c.save(); c.translate(41,0); c.transform(1,0,-.065,1,0,0);
   c.font = '1000 157px "Arial Black", "Helvetica Neue", Arial, sans-serif';
-  c.fillStyle = "#faf9e9"; c.fillText("TENNIS",22,377,628);
+  c.fillStyle = "#faf9e9"; ink(c,trace,"题头","TENNIS",22,377,628);
   c.font = '1000 181px "Arial Black", "Helvetica Neue", Arial, sans-serif';
-  c.fillStyle = accent; c.fillText("FORM",33,522,589); c.restore();
+  c.fillStyle = accent; ink(c,trace,"题头","FORM",33,522,589); c.restore();
   const caption = design.scenario === "serve" ? "SERVE STUDY" : "GROUNDSTROKE STUDY";
   line(c,58,579,109,579,accent,3);
-  c.fillStyle = "#e2ebd8"; c.font = '600 19px ' + mono; c.fillText(caption,126,587);
+  c.fillStyle = "#e2ebd8"; c.font = '600 19px ' + mono; ink(c,trace,"题头",caption,126,587);
   ball(c,96,696,36,accent,base);
   for (let n=0;n<3;n++) line(c,34-n*9,724+n*7,60-n*7,710+n*7,accent,2);
 
   c.textAlign = "left"; c.fillStyle = "#fffdf2";
-  if (design.title) {
-    // Split lengthy event names across two lines in the type column.
-    const chars = Array.from(design.title);
-    const size = chars.length > 18 ? 25 : chars.length > 9 ? 36 : 48;
+  const {titleLines:rows,titleSize:size,creditLines} = design.typesetting;
+  if (rows.length) {
     c.font = '750 ' + size + 'px ' + chinese;
-    const rows = wrapText(c, design.title, 427);
-    rows.forEach((row, i) => c.fillText(row,57,832 - (rows.length-1-i)*(size+5),427));
+    rows.forEach((row, i) => ink(c,trace,"标题",row,57,832 - (rows.length-1-i)*(size+5),427));
   }
   if (design.date) {
     c.fillStyle = accent; c.font = '600 23px ' + mono;
-    c.fillText(design.date.replaceAll("-","."),58,879);
+    ink(c,trace,"标题",design.date.replaceAll("-","."),58,879);
   }
   c.restore();
   c.textAlign = "left"; c.fillStyle = shadow; c.fillRect(0,932,width,68);
   c.fillStyle = "#e2eada"; c.font = '500 17px ' + mono;
   if (ref) {
-    c.fillText(ref.work + "  /  " + ref.artist + "  /  " + ref.license + "  /  framed & typeset",28,960);
+    ink(c,trace,"署名",ref.work + "  /  " + ref.artist + "  /  " + ref.license + "  /  framed & typeset",28,960);
     c.fillStyle = "#c2cfbb"; c.font = '500 15px ' + mono;
-    c.fillText(ref.sourceShort + "   ·   " + ref.licenseUrl.replace("https://",""),28,984);
-  } else if (source.creditLine) {
-    c.font = '500 21px ' + chinese;
-    c.fillText(source.creditLine, 32, 974, 1328);
+    ink(c,trace,"署名",ref.sourceShort + "   ·   " + ref.licenseUrl.replace("https://",""),28,984);
   } else {
-    c.fillText("BASELINE STUDIO   /   TENNIS PHOTOGRAPHY",32,974);
+    c.font = '500 21px ' + chinese;
+    creditLines.forEach((row,i)=>ink(c,trace,"署名",row,32,creditLines.length===1 ? 974 : 959+i*26,1200));
   }
-  c.fillStyle = accent; c.fillRect(1394,957,70,6); c.fillRect(1422,972,42,6);
+  stamp(c,review,width-32,height-16,accent,trace);
 }

@@ -1,0 +1,243 @@
+{
+  "schema": "mt02-channel/v1",
+  "status": "仅供校样，渠道用途及可读性待人工复核",
+  "parent": {
+    "source": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+    "format": "portrait",
+    "editionId": "d7d7fbc17d7d659b",
+    "pngSha256": "af2ef5fc811f0e3eea5bbb09900a5c377e46629d63b3eb2fab57a41f76e08eea",
+    "recordSha256": "b3f641b78f7ffcc694cd14cc09402b4c1cf8ce07f9e0f2be714f0e831325b879",
+    "scope": "仅本机审片演示",
+    "title": "发球观察手记",
+    "credit": "{\"work\":\"Ernests Gulbis Serve 01\",\"artist\":\"IvanAndreevich\",\"license\":\"CC BY 3.0\",\"licenseUrl\":\"https://creativecommons.org/licenses/by/3.0/\",\"source\":\"https://commons.wikimedia.org/wiki/File:Ernests_Gulbis_Serve_01.jpg\"}",
+    "framing": {
+      "zoom": 1,
+      "x": 1,
+      "y": 0.5
+    },
+    "hits": 0
+  },
+  "settings": {
+    "target": "square",
+    "bar": 0,
+    "pad": true
+  },
+  "evidence": {
+    "items": [
+      {
+        "group": "题头",
+        "name": "题头",
+        "origin": "ink",
+        "left": 44,
+        "top": 28,
+        "right": 1036,
+        "bottom": 994
+      },
+      {
+        "group": "标题",
+        "name": "标题",
+        "origin": "ink",
+        "left": 44,
+        "top": 1075,
+        "right": 596,
+        "bottom": 1165
+      },
+      {
+        "group": "署名",
+        "name": "署名",
+        "origin": "ink",
+        "left": 45,
+        "top": 1255,
+        "right": 792,
+        "bottom": 1338
+      },
+      {
+        "group": "版号",
+        "name": "版号",
+        "origin": "ink",
+        "left": 895,
+        "top": 1295,
+        "right": 1036,
+        "bottom": 1334
+      },
+      {
+        "group": "拍框",
+        "name": "拍框",
+        "origin": "sample-manual",
+        "left": 420.56714178544644,
+        "right": 515.1627906976745,
+        "top": 627.28,
+        "bottom": 747.412
+      },
+      {
+        "group": "肢体",
+        "name": "头和上身",
+        "origin": "sample-manual",
+        "left": 319.5798949737435,
+        "right": 570.1305326331584,
+        "top": 312.04,
+        "bottom": 595.756
+      },
+      {
+        "group": "肢体",
+        "name": "后脚",
+        "origin": "sample-manual",
+        "left": 208.36609152288077,
+        "right": 317.02325581395354,
+        "top": 637.504,
+        "bottom": 735.484
+      },
+      {
+        "group": "肢体",
+        "name": "前脚",
+        "origin": "sample-manual",
+        "left": 396.2790697674419,
+        "right": 471.6999249812454,
+        "top": 729.52,
+        "bottom": 841.1320000000001
+      }
+    ],
+    "omitted": [],
+    "low": 0
+  },
+  "proof": {
+    "label": "方形卡片",
+    "W": 1080,
+    "H": 1080,
+    "safe": 1080,
+    "bounds": [
+      {
+        "group": "题头",
+        "left": 44,
+        "right": 1036,
+        "top": 28,
+        "bottom": 994
+      },
+      {
+        "group": "标题",
+        "left": 44,
+        "right": 596,
+        "top": 1075,
+        "bottom": 1165
+      },
+      {
+        "group": "署名",
+        "left": 45,
+        "right": 792,
+        "top": 1255,
+        "bottom": 1338
+      },
+      {
+        "group": "版号",
+        "left": 895,
+        "right": 1036,
+        "top": 1295,
+        "bottom": 1334
+      },
+      {
+        "group": "拍框",
+        "left": 420.56714178544644,
+        "right": 515.1627906976745,
+        "top": 627.28,
+        "bottom": 747.412
+      },
+      {
+        "group": "肢体",
+        "left": 208.36609152288077,
+        "right": 570.1305326331584,
+        "top": 312.04,
+        "bottom": 841.1320000000001
+      }
+    ],
+    "before": {
+      "mode": "center",
+      "x": 0,
+      "y": -135,
+      "scale": 1,
+      "rows": [
+        {
+          "group": "题头",
+          "margin": -107,
+          "issue": "裁上107"
+        },
+        {
+          "group": "标题",
+          "margin": 44,
+          "issue": ""
+        },
+        {
+          "group": "署名",
+          "margin": -123,
+          "issue": "裁下123"
+        },
+        {
+          "group": "版号",
+          "margin": -119,
+          "issue": "裁下119"
+        },
+        {
+          "group": "拍框",
+          "margin": 420,
+          "issue": ""
+        },
+        {
+          "group": "肢体",
+          "margin": 177,
+          "issue": ""
+        }
+      ],
+      "hits": 3
+    },
+    "after": {
+      "mode": "pad",
+      "x": 108,
+      "y": 0,
+      "scale": 0.8,
+      "rows": [
+        {
+          "group": "题头",
+          "margin": 22,
+          "issue": ""
+        },
+        {
+          "group": "标题",
+          "margin": 143,
+          "issue": ""
+        },
+        {
+          "group": "署名",
+          "margin": 9,
+          "issue": ""
+        },
+        {
+          "group": "版号",
+          "margin": 12,
+          "issue": ""
+        },
+        {
+          "group": "拍框",
+          "margin": 444,
+          "issue": ""
+        },
+        {
+          "group": "肢体",
+          "margin": 249,
+          "issue": ""
+        }
+      ],
+      "hits": 0
+    },
+    "feasible": false,
+    "limits": {
+      "x": [
+        0,
+        0
+      ],
+      "y": [
+        -28,
+        -258
+      ]
+    }
+  },
+  "checksum": "cd36ac3677a114d3a74bef2c648baa628571142f8e53c68206a7c22bb44e1739"
+}

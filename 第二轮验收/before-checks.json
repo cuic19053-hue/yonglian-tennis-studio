@@ -1,0 +1,234 @@
+{
+  "version": "02cd56a78df6180f794577caa042468719844db5f8c172412c226b06303d36df",
+  "errors": [],
+  "checks": [
+    {
+      "format": "landscape",
+      "width": 1500,
+      "height": 1000,
+      "offset": 250,
+      "frame": {
+        "zoom": 1,
+        "x": 1,
+        "y": 0.5
+      },
+      "source": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+      "credit": {
+        "work": "Ernests Gulbis Serve 01",
+        "artist": "IvanAndreevich",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Ernests_Gulbis_Serve_01.jpg"
+      },
+      "crop": {
+        "regions": [
+          {
+            "origin": "sample-manual",
+            "name": "拍框",
+            "kind": "racket",
+            "bounds": {
+              "left": 0.329,
+              "top": 0.64,
+              "right": 0.403,
+              "bottom": 0.781
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "diagonal": 325.7190015684169,
+              "top": 596.48,
+              "right": 446.46511627906966,
+              "bottom": 204.10799999999995
+            },
+            "clearancePx": 204.10799999999995,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "头和上身",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.25,
+              "top": 0.27,
+              "right": 0.446,
+              "bottom": 0.603
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "diagonal",
+            "edgeClearancePx": {
+              "diagonal": 108.97488997529658,
+              "top": 251.64000000000001,
+              "right": 386.33608402100526,
+              "bottom": 370.004
+            },
+            "clearancePx": 108.97488997529658,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "后脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.163,
+              "top": 0.652,
+              "right": 0.248,
+              "bottom": 0.767
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "diagonal",
+            "edgeClearancePx": {
+              "diagonal": 109.88784324082636,
+              "top": 607.664,
+              "right": 663.2093023255813,
+              "bottom": 217.15599999999995
+            },
+            "clearancePx": 109.88784324082636,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "前脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.31,
+              "top": 0.76,
+              "right": 0.369,
+              "bottom": 0.891
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "diagonal": 337.0189089167879,
+              "top": 708.32,
+              "right": 494.0090022505626,
+              "bottom": 101.58799999999997
+            },
+            "clearancePx": 101.58799999999997,
+            "centerInPoster": true
+          }
+        ],
+        "insetPx": 16,
+        "sourceLimitation": ""
+      },
+      "edition": "89d59cc0bbe9f3c0"
+    },
+    {
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "offset": 135,
+      "frame": {
+        "zoom": 1,
+        "x": 1,
+        "y": 0.5
+      },
+      "source": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+      "credit": {
+        "work": "Ernests Gulbis Serve 01",
+        "artist": "IvanAndreevich",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Ernests_Gulbis_Serve_01.jpg"
+      },
+      "crop": {
+        "regions": [
+          {
+            "origin": "sample-manual",
+            "name": "拍框",
+            "kind": "racket",
+            "bounds": {
+              "left": 0.329,
+              "top": 0.64,
+              "right": 0.403,
+              "bottom": 0.781
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "left": 420.56714178544644,
+              "top": 545.28,
+              "right": 564.8372093023255,
+              "bottom": 186.58799999999997
+            },
+            "clearancePx": 186.58799999999997,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "头和上身",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.25,
+              "top": 0.27,
+              "right": 0.446,
+              "bottom": 0.603
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "top",
+            "edgeClearancePx": {
+              "left": 319.5798949737435,
+              "top": 230.04000000000002,
+              "right": 509.8694673668416,
+              "bottom": 338.244
+            },
+            "clearancePx": 230.04000000000002,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "后脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.163,
+              "top": 0.652,
+              "right": 0.248,
+              "bottom": 0.767
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "left": 208.36609152288077,
+              "top": 555.504,
+              "right": 762.9767441860465,
+              "bottom": 198.51599999999996
+            },
+            "clearancePx": 198.51599999999996,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "前脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.31,
+              "top": 0.76,
+              "right": 0.369,
+              "bottom": 0.891
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "left": 396.2790697674419,
+              "top": 647.52,
+              "right": 608.3000750187546,
+              "bottom": 92.86799999999994
+            },
+            "clearancePx": 92.86799999999994,
+            "centerInPoster": true
+          }
+        ],
+        "insetPx": 16,
+        "sourceLimitation": ""
+      },
+      "edition": "78ddd7594cf17f66"
+    }
+  ]
+}

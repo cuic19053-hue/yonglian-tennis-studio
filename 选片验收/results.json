@@ -1,0 +1,366 @@
+{
+  "built": "02cd56a78df6180f794577caa042468719844db5f8c172412c226b06303d36df",
+  "chrome": "159.0.8154.59",
+  "groups": [
+    {
+      "name": "challenge",
+      "group": "demo",
+      "first": "landscape",
+      "strip": "none",
+      "total": 4,
+      "evaluated": 3,
+      "single": {
+        "key": "A",
+        "name": "A · 截击",
+        "rework": 1,
+        "margin": 0.10984549356223174
+      },
+      "dual": {
+        "key": "B",
+        "name": "B · 收拍",
+        "rework": 0,
+        "margin": 0.10439971148744466
+      },
+      "next": "复核 B · 收拍 的两版实物与用途许可"
+    },
+    {
+      "name": "vertical",
+      "group": "demo",
+      "first": "portrait",
+      "strip": "none",
+      "total": 4,
+      "evaluated": 3,
+      "single": {
+        "key": "B",
+        "name": "B · 收拍",
+        "rework": 0,
+        "margin": 0.10704225352112681
+      },
+      "dual": {
+        "key": "B",
+        "name": "B · 收拍",
+        "rework": 0,
+        "margin": 0.10439971148744466
+      },
+      "next": "复核 B · 收拍 的两版实物与用途许可"
+    },
+    {
+      "name": "right",
+      "group": "demo",
+      "first": "landscape",
+      "strip": "right",
+      "total": 4,
+      "evaluated": 3,
+      "single": {
+        "key": "B",
+        "name": "B · 收拍",
+        "rework": 0,
+        "margin": 0.10439971148744466
+      },
+      "dual": {
+        "key": "B",
+        "name": "B · 收拍",
+        "rework": 0,
+        "margin": 0.04626760563380264
+      },
+      "next": "复核 B · 收拍 的两版实物与用途许可"
+    },
+    {
+      "name": "top",
+      "group": "demo",
+      "first": "landscape",
+      "strip": "top",
+      "total": 4,
+      "evaluated": 3,
+      "single": {
+        "key": "B",
+        "name": "B · 收拍",
+        "rework": 1,
+        "margin": 0.07
+      },
+      "dual": null,
+      "next": "先补证据或调整取景 · 竖版缺候选。若取消标题加留，可用 B · 收拍 出两版"
+    },
+    {
+      "name": "split",
+      "group": "counter",
+      "first": "landscape",
+      "strip": "none",
+      "total": 2,
+      "evaluated": 2,
+      "single": {
+        "key": "A",
+        "name": "A · 截击",
+        "rework": 1,
+        "margin": 0.10984549356223174
+      },
+      "dual": null,
+      "next": "分片建议 · 横版用 A · 截击，竖版用 C · 反手"
+    }
+  ],
+  "layout": [
+    {
+      "width": 320,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 320,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 307,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 283,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 206,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 128,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 375,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 360,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 336,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 243,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 165,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 390,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 374,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 350,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 253,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 175,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 601,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 601,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 577,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 553,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 206,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 128,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 768,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 737,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 713,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 289,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 211,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 961,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 961,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 923,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 879,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 0,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 195,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 1024,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 983,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 939,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 0,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 194,
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "geometry": [
+        {
+          "selector": "body",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "selector": "#selection-dialog",
+          "width": 1060,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-controls",
+          "width": 1016,
+          "overflow": 0
+        },
+        {
+          "selector": ".pick-launch",
+          "width": 0,
+          "overflow": 0
+        },
+        {
+          "selector": "#candidate",
+          "width": 244,
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "size": [
+        1080,
+        1350
+      ],
+      "editionId": "23114afe6a7eb951",
+      "format": "portrait",
+      "decision": "pending",
+      "info": "竖版 · 1080 × 1350 · 23114afe6a7eb951 · 待人工审片 · 仅本机审片演示 · 原片字节一致"
+    },
+    {
+      "size": [
+        1500,
+        1000
+      ],
+      "editionId": "ebf311c12921bba8",
+      "format": "landscape",
+      "decision": "pending",
+      "info": "横版 · 1500 × 1000 · ebf311c12921bba8 · 待人工审片 · 仅本机审片演示 · 原片字节一致"
+    }
+  ],
+  "offline": true
+}

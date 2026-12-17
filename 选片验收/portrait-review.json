@@ -1,0 +1,192 @@
+{
+  "schema": "mt02-tennis-review/v1",
+  "editionId": "23114afe6a7eb951",
+  "ruleVersion": "MT02-full-action-2",
+  "image": {
+    "name": "Ernests Gulbis Serve 01",
+    "width": 2000,
+    "height": 1333,
+    "sha256": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+    "origin": "licensed-reference",
+    "credit": {
+      "work": "Ernests Gulbis Serve 01",
+      "artist": "IvanAndreevich",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Ernests_Gulbis_Serve_01.jpg"
+    }
+  },
+  "coordinates": "Original upright image; normalized x,y; origin at top left",
+  "poster": {
+    "format": "portrait",
+    "width": 1080,
+    "height": 1350,
+    "palette": "court",
+    "framing": {
+      "zoom": 1,
+      "x": 1,
+      "y": 0.5
+    },
+    "scenario": "serve",
+    "title": "发球观察手记",
+    "date": "",
+    "typesetting": {
+      "titleLines": [
+        "发球观察手记"
+      ],
+      "titleSize": 92,
+      "creditLines": null
+    },
+    "visibleSourcePolygon": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0.8448591549295773,
+        "y": 0
+      },
+      {
+        "x": 0.8448591549295773,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "composition": "full-width photo above an editorial title and credit panel"
+  },
+  "crop": {
+    "regions": [
+      {
+        "origin": "sample-manual",
+        "name": "拍框",
+        "kind": "racket",
+        "bounds": {
+          "left": 0.329,
+          "top": 0.64,
+          "right": 0.403,
+          "bottom": 0.781
+        },
+        "status": "inside",
+        "crossed": [],
+        "nearest": "bottom",
+        "edgeClearancePx": {
+          "left": 420.56714178544644,
+          "top": 545.28,
+          "right": 564.8372093023255,
+          "bottom": 186.58799999999997
+        },
+        "clearancePx": 186.58799999999997,
+        "centerInPoster": true
+      },
+      {
+        "origin": "sample-manual",
+        "name": "头和上身",
+        "kind": "limb",
+        "bounds": {
+          "left": 0.25,
+          "top": 0.27,
+          "right": 0.446,
+          "bottom": 0.603
+        },
+        "status": "inside",
+        "crossed": [],
+        "nearest": "top",
+        "edgeClearancePx": {
+          "left": 319.5798949737435,
+          "top": 230.04000000000002,
+          "right": 509.8694673668416,
+          "bottom": 338.244
+        },
+        "clearancePx": 230.04000000000002,
+        "centerInPoster": true
+      },
+      {
+        "origin": "sample-manual",
+        "name": "后脚",
+        "kind": "limb",
+        "bounds": {
+          "left": 0.163,
+          "top": 0.652,
+          "right": 0.248,
+          "bottom": 0.767
+        },
+        "status": "inside",
+        "crossed": [],
+        "nearest": "bottom",
+        "edgeClearancePx": {
+          "left": 208.36609152288077,
+          "top": 555.504,
+          "right": 762.9767441860465,
+          "bottom": 198.51599999999996
+        },
+        "clearancePx": 198.51599999999996,
+        "centerInPoster": true
+      },
+      {
+        "origin": "sample-manual",
+        "name": "前脚",
+        "kind": "limb",
+        "bounds": {
+          "left": 0.31,
+          "top": 0.76,
+          "right": 0.369,
+          "bottom": 0.891
+        },
+        "status": "inside",
+        "crossed": [],
+        "nearest": "bottom",
+        "edgeClearancePx": {
+          "left": 396.2790697674419,
+          "top": 647.52,
+          "right": 608.3000750187546,
+          "bottom": 92.86799999999994
+        },
+        "clearancePx": 92.86799999999994,
+        "centerInPoster": true
+      }
+    ],
+    "insetPx": 16,
+    "sourceLimitation": ""
+  },
+  "usageScope": "仅本机审片演示",
+  "pose": {
+    "status": "idle",
+    "engine": null,
+    "people": null,
+    "message": "",
+    "assessment": {
+      "selected": null,
+      "persons": [],
+      "lowThreshold": 0.5,
+      "edgeThreshold": 0.04,
+      "score": "confidence"
+    },
+    "hints": []
+  },
+  "review": {
+    "decision": "pending",
+    "confirmed": false,
+    "decidedAt": null,
+    "markers": [],
+    "comment": "",
+    "correction": "",
+    "checks": {
+      "action": false,
+      "rights": false
+    },
+    "reason": "",
+    "blockers": [
+      "原片未分析，请先分析原片。"
+    ],
+    "warnings": [],
+    "unchecked": [
+      "拍框、手脚及动作",
+      "标题、署名及用途"
+    ]
+  },
+  "pngSha256": "5ea98939a5b08aff29e392ebb273b352964b003c5241ca9963546239a6aa0426",
+  "recordSha256": "24ff9eb0ed65f19d12f936034e0efd64e73bedc234f1fd47c9a3f04244b64735"
+}

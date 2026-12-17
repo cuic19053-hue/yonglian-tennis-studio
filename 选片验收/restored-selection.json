@@ -1,0 +1,510 @@
+{
+  "schema": "mt02-shortlist/v1",
+  "group": "live",
+  "first": "landscape",
+  "strip": "none",
+  "total": 2,
+  "evaluated": 2,
+  "requested": 2,
+  "single": {
+    "key": "serve",
+    "name": "Ernests Gulbis · 发球",
+    "rework": 0,
+    "margin": 0.0171673819742489
+  },
+  "dual": {
+    "key": "serve",
+    "name": "Ernests Gulbis · 发球",
+    "rework": 0,
+    "margin": 0.0171673819742489
+  },
+  "split": {
+    "landscape": {
+      "key": "serve",
+      "name": "Ernests Gulbis · 发球",
+      "rework": 0,
+      "margin": 0.0171673819742489
+    },
+    "portrait": {
+      "key": "serve",
+      "name": "Ernests Gulbis · 发球",
+      "rework": 0,
+      "margin": 0.10899999999999993
+    }
+  },
+  "withoutExtraTitle": null,
+  "next": "复核 Ernests Gulbis · 发球 的两版实物与用途许可",
+  "rows": [
+    {
+      "key": "serve",
+      "name": "Ernests Gulbis · 发球",
+      "evidence": {
+        "width": 2000,
+        "height": 1333,
+        "sha256": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+        "origin": "随附样片",
+        "analysis": "未分析",
+        "engine": null,
+        "subject": null,
+        "jointCount": 0,
+        "lowCount": 0,
+        "threshold": 0.5,
+        "referenceBoxes": 4,
+        "manualBoxes": 0,
+        "credit": "IvanAndreevich · CC BY 3.0",
+        "title": "发球观察手记",
+        "scope": "仅本机审片演示",
+        "limitation": ""
+      },
+      "views": {
+        "landscape": {
+          "format": "landscape",
+          "frame": {
+            "zoom": 1.5550164830663955,
+            "x": 0.8186257278780614,
+            "y": 0.2744592626121437,
+            "initial": false,
+            "id": "ebf311c12921bba8",
+            "decision": "pending"
+          },
+          "window": [
+            {
+              "x": 811,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 932
+            },
+            {
+              "x": 490,
+              "y": 932
+            }
+          ],
+          "placement": {
+            "left": 278.7975213299892,
+            "top": -375.3043477361316,
+            "width": 2174.4566574911937,
+            "height": 1449.2753622178807
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.329,
+                "top": 0.64,
+                "right": 0.403,
+                "bottom": 0.781
+              },
+              "gaps": {
+                "diagonal": 353.0406661348843,
+                "top": 552.231884083312,
+                "right": 344.89644570105975,
+                "bottom": 175.42028984396666
+              },
+              "kind": "racket",
+              "conflicts": []
+            },
+            {
+              "name": "头和上身",
+              "bounds": {
+                "left": 0.25,
+                "top": 0.27,
+                "right": 0.446,
+                "bottom": 0.603
+              },
+              "gaps": {
+                "diagonal": 15.999999999999973,
+                "top": 16.000000062696188,
+                "right": 251.39480942893852,
+                "bottom": 433.3913043187496
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "后脚",
+              "bounds": {
+                "left": 0.163,
+                "top": 0.652,
+                "right": 0.248,
+                "bottom": 0.767
+              },
+              "gaps": {
+                "diagonal": 17.41965737616838,
+                "top": 569.6231884299266,
+                "right": 681.9372276121948,
+                "bottom": 195.71014491501705
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "前脚",
+              "bounds": {
+                "left": 0.31,
+                "top": 0.76,
+                "right": 0.369,
+                "bottom": 0.891
+              },
+              "gaps": {
+                "diagonal": 370.6122083187243,
+                "top": 726.1449275494576,
+                "right": 418.82797205576026,
+                "bottom": 16
+              },
+              "kind": "limb",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "头和上身 · 左斜边",
+          "clearancePx": 15.999999999999973,
+          "margin": 0.0171673819742489
+        },
+        "portrait": {
+          "format": "portrait",
+          "frame": {
+            "zoom": 1,
+            "x": 1,
+            "y": 0.5,
+            "initial": false,
+            "id": "23114afe6a7eb951",
+            "decision": "pending"
+          },
+          "window": [
+            {
+              "x": 0,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 934
+            },
+            {
+              "x": 0,
+              "y": 934
+            }
+          ],
+          "placement": {
+            "left": 0,
+            "top": 82,
+            "width": 1278.319579894974,
+            "height": 852
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.329,
+                "top": 0.64,
+                "right": 0.403,
+                "bottom": 0.781
+              },
+              "gaps": {
+                "left": 420.56714178544644,
+                "top": 545.28,
+                "right": 564.8372093023255,
+                "bottom": 186.58799999999997
+              },
+              "kind": "racket",
+              "conflicts": []
+            },
+            {
+              "name": "头和上身",
+              "bounds": {
+                "left": 0.25,
+                "top": 0.27,
+                "right": 0.446,
+                "bottom": 0.603
+              },
+              "gaps": {
+                "left": 319.5798949737435,
+                "top": 230.04000000000002,
+                "right": 509.8694673668416,
+                "bottom": 338.244
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "后脚",
+              "bounds": {
+                "left": 0.163,
+                "top": 0.652,
+                "right": 0.248,
+                "bottom": 0.767
+              },
+              "gaps": {
+                "left": 208.36609152288077,
+                "top": 555.504,
+                "right": 762.9767441860465,
+                "bottom": 198.51599999999996
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "前脚",
+              "bounds": {
+                "left": 0.31,
+                "top": 0.76,
+                "right": 0.369,
+                "bottom": 0.891
+              },
+              "gaps": {
+                "left": 396.2790697674419,
+                "top": 647.52,
+                "right": 608.3000750187546,
+                "bottom": 92.86799999999994
+              },
+              "kind": "limb",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "前脚 · 下边",
+          "clearancePx": 92.86799999999994,
+          "margin": 0.10899999999999993
+        }
+      },
+      "missing": [],
+      "common": [],
+      "rework": 0
+    },
+    {
+      "key": "groundstroke",
+      "name": "Andy Murray · 底线正手",
+      "evidence": {
+        "width": 2832,
+        "height": 4256,
+        "sha256": "d540d347e35f28d94a54e2faf5d5cf0cbffc2e5c1d5eb32490c3bf4b8739bd20",
+        "origin": "随附样片",
+        "analysis": "未分析",
+        "engine": null,
+        "subject": null,
+        "jointCount": 0,
+        "lowCount": 0,
+        "threshold": 0.5,
+        "referenceBoxes": 3,
+        "manualBoxes": 0,
+        "credit": "johnwnguyen · CC BY 2.0",
+        "title": "正手观察手记",
+        "scope": "仅本机审片演示",
+        "limitation": "原片缺脚，须换图"
+      },
+      "views": {
+        "landscape": {
+          "format": "landscape",
+          "frame": {
+            "zoom": 0.5929427529219088,
+            "x": 0.890389539136796,
+            "y": 0.5,
+            "initial": true,
+            "decision": "pending"
+          },
+          "window": [
+            {
+              "x": 811,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 932
+            },
+            {
+              "x": 490,
+              "y": 932
+            }
+          ],
+          "placement": {
+            "left": 856.0639097744361,
+            "top": 16,
+            "width": 598.8721804511279,
+            "height": 900
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.296,
+                "top": 0.703,
+                "right": 0.43,
+                "bottom": 0.875
+              },
+              "gaps": {
+                "diagonal": 421.4582470016941,
+                "top": 648.6999999999999,
+                "right": 386.42105263157896,
+                "bottom": 128.5
+              },
+              "kind": "racket",
+              "conflicts": []
+            },
+            {
+              "name": "头和手",
+              "bounds": {
+                "left": 0.26,
+                "top": 0.255,
+                "right": 0.605,
+                "bottom": 0.703
+              },
+              "gaps": {
+                "diagonal": 269.773247850549,
+                "top": 245.5,
+                "right": 281.6184210526317,
+                "bottom": 283.30000000000007
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "下肢可见部分",
+              "bounds": {
+                "left": 0.416,
+                "top": 0.652,
+                "right": 0.999,
+                "bottom": 1
+              },
+              "gaps": {
+                "diagonal": 474.45848835469127,
+                "top": 602.8000000000001,
+                "right": 45.66278195488712,
+                "bottom": 16
+              },
+              "kind": "limb",
+              "conflicts": []
+            }
+          ],
+          "reasons": [
+            "原片缺脚，须换图"
+          ],
+          "nearest": "下肢可见部分 · 下边",
+          "clearancePx": 16,
+          "margin": 0.017167381974248927
+        },
+        "portrait": {
+          "format": "portrait",
+          "frame": {
+            "zoom": 0.81,
+            "x": 0.5,
+            "y": 0.329511165816775,
+            "initial": true,
+            "decision": "pending"
+          },
+          "window": [
+            {
+              "x": 0,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 934
+            },
+            {
+              "x": 0,
+              "y": 934
+            }
+          ],
+          "placement": {
+            "left": 102.59999999999997,
+            "top": -228.2158644067797,
+            "width": 874.8000000000001,
+            "height": 1314.671186440678
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.296,
+                "top": 0.703,
+                "right": 0.43,
+                "bottom": 0.875
+              },
+              "gaps": {
+                "left": 361.5408,
+                "top": 613.9979796610169,
+                "right": 601.236,
+                "bottom": 11.878576271186603
+              },
+              "kind": "racket",
+              "conflicts": []
+            },
+            {
+              "name": "头和手",
+              "bounds": {
+                "left": 0.26,
+                "top": 0.255,
+                "right": 0.605,
+                "bottom": 0.703
+              },
+              "gaps": {
+                "left": 330.048,
+                "top": 25.0252881355932,
+                "right": 448.14599999999996,
+                "bottom": 238.00202033898313
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "下肢可见部分",
+              "bounds": {
+                "left": 0.416,
+                "top": 0.652,
+                "right": 0.999,
+                "bottom": 1
+              },
+              "gaps": {
+                "left": 466.5168,
+                "top": 546.9497491525424,
+                "right": 103.47479999999996,
+                "bottom": -152.45532203389826
+              },
+              "kind": "limb",
+              "conflicts": [
+                "下边越界 153 px"
+              ]
+            }
+          ],
+          "reasons": [
+            "原片缺脚，须换图",
+            "下肢可见部分 · 下边越界 153 px"
+          ],
+          "nearest": "下肢可见部分 · 下边",
+          "clearancePx": -152.45532203389826,
+          "margin": -0.17893817140128904
+        }
+      },
+      "missing": [],
+      "common": [
+        "原片缺脚，须换图"
+      ],
+      "rework": 2
+    }
+  ],
+  "rule": "按当前取景或未建版的初始取景。净距除以照片窗包围框短边，双版取较小值，越大越优，同分按输入顺序。每个有冲突的版计一次，证据不足和无候选不计零返工。",
+  "coordinates": "范围和点按原片左上归一化，画窗与净距按成片像素。试排标题仅用于选片。",
+  "rights": "仅构图初筛 · 授权未知，未核验用途及肖像许可，不可据此发布",
+  "exportedAt": "2026-12-17T12:07:47.172Z"
+}

@@ -1,0 +1,702 @@
+{
+  "version": "787d785b850b3af9d4812133d6256e53b297d561d1fec567a54a4940788600c7",
+  "errors": [],
+  "checks": [
+    {
+      "format": "landscape",
+      "width": 1500,
+      "height": 1000,
+      "offset": 250,
+      "frame": {
+        "zoom": 1,
+        "x": 1,
+        "y": 0.5
+      },
+      "source": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+      "credit": {
+        "work": "Ernests Gulbis Serve 01",
+        "artist": "IvanAndreevich",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Ernests_Gulbis_Serve_01.jpg"
+      },
+      "crop": {
+        "regions": [
+          {
+            "origin": "sample-manual",
+            "name": "拍框",
+            "kind": "racket",
+            "bounds": {
+              "left": 0.329,
+              "top": 0.64,
+              "right": 0.403,
+              "bottom": 0.781
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "diagonal": 325.7190015684169,
+              "top": 596.48,
+              "right": 446.46511627906966,
+              "bottom": 204.10799999999995
+            },
+            "clearancePx": 204.10799999999995,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "头和上身",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.25,
+              "top": 0.27,
+              "right": 0.446,
+              "bottom": 0.603
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "diagonal",
+            "edgeClearancePx": {
+              "diagonal": 108.97488997529658,
+              "top": 251.64000000000001,
+              "right": 386.33608402100526,
+              "bottom": 370.004
+            },
+            "clearancePx": 108.97488997529658,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "后脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.163,
+              "top": 0.652,
+              "right": 0.248,
+              "bottom": 0.767
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "diagonal",
+            "edgeClearancePx": {
+              "diagonal": 109.88784324082636,
+              "top": 607.664,
+              "right": 663.2093023255813,
+              "bottom": 217.15599999999995
+            },
+            "clearancePx": 109.88784324082636,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "前脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.31,
+              "top": 0.76,
+              "right": 0.369,
+              "bottom": 0.891
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "diagonal": 337.0189089167879,
+              "top": 708.32,
+              "right": 494.0090022505626,
+              "bottom": 101.58799999999997
+            },
+            "clearancePx": 101.58799999999997,
+            "centerInPoster": true
+          }
+        ],
+        "insetPx": 16,
+        "sourceLimitation": ""
+      },
+      "edition": "96a878884ccf5824"
+    },
+    {
+      "format": "portrait",
+      "width": 1080,
+      "height": 1350,
+      "offset": 135,
+      "frame": {
+        "zoom": 1,
+        "x": 1,
+        "y": 0.5
+      },
+      "source": "f69f7634e422902cdb81e6eee1c2c965f872bda09b73a1351072b4bb55d74225",
+      "credit": {
+        "work": "Ernests Gulbis Serve 01",
+        "artist": "IvanAndreevich",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Ernests_Gulbis_Serve_01.jpg"
+      },
+      "crop": {
+        "regions": [
+          {
+            "origin": "sample-manual",
+            "name": "拍框",
+            "kind": "racket",
+            "bounds": {
+              "left": 0.329,
+              "top": 0.64,
+              "right": 0.403,
+              "bottom": 0.781
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "left": 420.56714178544644,
+              "top": 545.28,
+              "right": 564.8372093023255,
+              "bottom": 186.58799999999997
+            },
+            "clearancePx": 186.58799999999997,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "头和上身",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.25,
+              "top": 0.27,
+              "right": 0.446,
+              "bottom": 0.603
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "top",
+            "edgeClearancePx": {
+              "left": 319.5798949737435,
+              "top": 230.04000000000002,
+              "right": 509.8694673668416,
+              "bottom": 338.244
+            },
+            "clearancePx": 230.04000000000002,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "后脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.163,
+              "top": 0.652,
+              "right": 0.248,
+              "bottom": 0.767
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "left": 208.36609152288077,
+              "top": 555.504,
+              "right": 762.9767441860465,
+              "bottom": 198.51599999999996
+            },
+            "clearancePx": 198.51599999999996,
+            "centerInPoster": true
+          },
+          {
+            "origin": "sample-manual",
+            "name": "前脚",
+            "kind": "limb",
+            "bounds": {
+              "left": 0.31,
+              "top": 0.76,
+              "right": 0.369,
+              "bottom": 0.891
+            },
+            "status": "inside",
+            "crossed": [],
+            "nearest": "bottom",
+            "edgeClearancePx": {
+              "left": 396.2790697674419,
+              "top": 647.52,
+              "right": 608.3000750187546,
+              "bottom": 92.86799999999994
+            },
+            "clearancePx": 92.86799999999994,
+            "centerInPoster": true
+          }
+        ],
+        "insetPx": 16,
+        "sourceLimitation": ""
+      },
+      "edition": "d7d7fbc17d7d659b"
+    },
+    {
+      "expected": "landscape",
+      "sameInputs": true,
+      "sameParentBytes": true,
+      "offlineSheet": true,
+      "before": [
+        {
+          "group": "题头",
+          "margin": -220,
+          "issue": "裁左220"
+        },
+        {
+          "group": "标题",
+          "margin": -209,
+          "issue": "裁左209"
+        },
+        {
+          "group": "署名",
+          "margin": -240,
+          "issue": "裁左240"
+        },
+        {
+          "group": "版号",
+          "margin": -237,
+          "issue": "裁右237"
+        },
+        {
+          "group": "拍框",
+          "margin": 212,
+          "issue": ""
+        },
+        {
+          "group": "肢体",
+          "margin": 147,
+          "issue": ""
+        }
+      ],
+      "after": [
+        {
+          "group": "题头",
+          "margin": 33,
+          "issue": ""
+        },
+        {
+          "group": "标题",
+          "margin": 41,
+          "issue": ""
+        },
+        {
+          "group": "署名",
+          "margin": 20,
+          "issue": ""
+        },
+        {
+          "group": "版号",
+          "margin": 22,
+          "issue": ""
+        },
+        {
+          "group": "拍框",
+          "margin": 321,
+          "issue": ""
+        },
+        {
+          "group": "肢体",
+          "margin": 278,
+          "issue": ""
+        }
+      ]
+    },
+    {
+      "ms": 0,
+      "glyphAnchorErrorCSSpx": 0.006999999999999673
+    },
+    {
+      "ms": 80,
+      "glyphAnchorErrorCSSpx": 0.007291666666666252
+    },
+    {
+      "ms": 250,
+      "glyphAnchorErrorCSSpx": 0.009875000000000078
+    },
+    {
+      "board": {
+        "label": "场边屏",
+        "W": 1440,
+        "H": 900,
+        "safe": 900,
+        "bounds": [
+          {
+            "group": "题头",
+            "left": 47,
+            "right": 664,
+            "top": 95,
+            "bottom": 587
+          },
+          {
+            "group": "标题",
+            "left": 57,
+            "right": 345,
+            "top": 791,
+            "bottom": 839
+          },
+          {
+            "group": "署名",
+            "left": 28,
+            "right": 869,
+            "top": 948,
+            "bottom": 987
+          },
+          {
+            "group": "版号",
+            "left": 1327,
+            "right": 1469,
+            "top": 945,
+            "bottom": 984
+          },
+          {
+            "group": "拍框",
+            "left": 950.0570142535635,
+            "right": 1053.5348837209303,
+            "top": 596.48,
+            "bottom": 727.892
+          },
+          {
+            "group": "肢体",
+            "left": 717.9309827456864,
+            "right": 1113.6639159789947,
+            "top": 251.64000000000001,
+            "bottom": 830.412
+          }
+        ],
+        "before": {
+          "mode": "center",
+          "x": 0,
+          "y": -30,
+          "scale": 0.96,
+          "rows": [
+            {
+              "group": "题头",
+              "margin": 45,
+              "issue": ""
+            },
+            {
+              "group": "标题",
+              "margin": 54,
+              "issue": ""
+            },
+            {
+              "group": "署名",
+              "margin": -18,
+              "issue": "裁下18"
+            },
+            {
+              "group": "版号",
+              "margin": -15,
+              "issue": "裁下15"
+            },
+            {
+              "group": "拍框",
+              "margin": 231,
+              "issue": ""
+            },
+            {
+              "group": "肢体",
+              "margin": 132,
+              "issue": ""
+            }
+          ],
+          "hits": 2
+        },
+        "after": {
+          "mode": "shift",
+          "x": 0,
+          "y": -47.51999999999998,
+          "scale": 0.96,
+          "rows": [
+            {
+              "group": "题头",
+              "margin": 43,
+              "issue": ""
+            },
+            {
+              "group": "标题",
+              "margin": 54,
+              "issue": ""
+            },
+            {
+              "group": "署名",
+              "margin": 0,
+              "issue": ""
+            },
+            {
+              "group": "版号",
+              "margin": 2,
+              "issue": ""
+            },
+            {
+              "group": "拍框",
+              "margin": 248,
+              "issue": ""
+            },
+            {
+              "group": "肢体",
+              "margin": 150,
+              "issue": ""
+            }
+          ],
+          "hits": 0
+        },
+        "feasible": true,
+        "limits": {
+          "x": [
+            0,
+            0
+          ],
+          "y": [
+            -60,
+            -47.51999999999998
+          ]
+        }
+      },
+      "story": {
+        "label": "竖屏",
+        "W": 1080,
+        "H": 1920,
+        "safe": 1536,
+        "bounds": [
+          {
+            "group": "题头",
+            "left": 47,
+            "right": 664,
+            "top": 95,
+            "bottom": 587
+          },
+          {
+            "group": "标题",
+            "left": 57,
+            "right": 345,
+            "top": 791,
+            "bottom": 839
+          },
+          {
+            "group": "署名",
+            "left": 28,
+            "right": 869,
+            "top": 948,
+            "bottom": 987
+          },
+          {
+            "group": "版号",
+            "left": 1327,
+            "right": 1469,
+            "top": 945,
+            "bottom": 984
+          },
+          {
+            "group": "拍框",
+            "left": 950.0570142535635,
+            "right": 1053.5348837209303,
+            "top": 596.48,
+            "bottom": 727.892
+          },
+          {
+            "group": "肢体",
+            "left": 717.9309827456864,
+            "right": 1113.6639159789947,
+            "top": 251.64000000000001,
+            "bottom": 830.412
+          }
+        ],
+        "before": {
+          "mode": "center",
+          "x": -900,
+          "y": 0,
+          "scale": 1.92,
+          "rows": [
+            {
+              "group": "题头",
+              "margin": -810,
+              "issue": "裁左810"
+            },
+            {
+              "group": "标题",
+              "margin": -791,
+              "issue": "裁左791 + 底栏"
+            },
+            {
+              "group": "署名",
+              "margin": -847,
+              "issue": "裁左847 + 底栏"
+            },
+            {
+              "group": "版号",
+              "margin": -841,
+              "issue": "裁右841 + 底栏"
+            },
+            {
+              "group": "拍框",
+              "margin": -43,
+              "issue": "裁右43"
+            },
+            {
+              "group": "肢体",
+              "margin": -159,
+              "issue": "裁右159 + 底栏"
+            }
+          ],
+          "hits": 6
+        },
+        "after": {
+          "mode": "pad",
+          "x": 0,
+          "y": 408,
+          "scale": 0.72,
+          "rows": [
+            {
+              "group": "题头",
+              "margin": 33,
+              "issue": ""
+            },
+            {
+              "group": "标题",
+              "margin": 41,
+              "issue": ""
+            },
+            {
+              "group": "署名",
+              "margin": 20,
+              "issue": ""
+            },
+            {
+              "group": "版号",
+              "margin": 22,
+              "issue": ""
+            },
+            {
+              "group": "拍框",
+              "margin": 321,
+              "issue": ""
+            },
+            {
+              "group": "肢体",
+              "margin": 278,
+              "issue": ""
+            }
+          ],
+          "hits": 0
+        },
+        "feasible": false,
+        "limits": {
+          "x": [
+            -53.76,
+            -1740.48
+          ],
+          "y": [
+            0,
+            -359.03999999999996
+          ]
+        }
+      },
+      "racket": {
+        "center": 1023.448222055514,
+        "right": 1122.7869767441862,
+        "W": 1080
+      }
+    },
+    {
+      "expected": "portrait",
+      "sameInputs": true,
+      "sameParentBytes": true,
+      "offlineSheet": true,
+      "before": [
+        {
+          "group": "题头",
+          "margin": -107,
+          "issue": "裁上107"
+        },
+        {
+          "group": "标题",
+          "margin": 44,
+          "issue": ""
+        },
+        {
+          "group": "署名",
+          "margin": -123,
+          "issue": "裁下123"
+        },
+        {
+          "group": "版号",
+          "margin": -119,
+          "issue": "裁下119"
+        },
+        {
+          "group": "拍框",
+          "margin": 420,
+          "issue": ""
+        },
+        {
+          "group": "肢体",
+          "margin": 177,
+          "issue": ""
+        }
+      ],
+      "after": [
+        {
+          "group": "题头",
+          "margin": 22,
+          "issue": ""
+        },
+        {
+          "group": "标题",
+          "margin": 143,
+          "issue": ""
+        },
+        {
+          "group": "署名",
+          "margin": 9,
+          "issue": ""
+        },
+        {
+          "group": "版号",
+          "margin": 12,
+          "issue": ""
+        },
+        {
+          "group": "拍框",
+          "margin": 444,
+          "issue": ""
+        },
+        {
+          "group": "肢体",
+          "margin": 249,
+          "issue": ""
+        }
+      ]
+    },
+    {
+      "demoApproval": true,
+      "engine": "MediaPipe Pose Landmarker Lite",
+      "points": 17
+    },
+    {
+      "device": "desktop",
+      "board": "shift",
+      "original": "no new hit",
+      "reloaded": true,
+      "invalid": "rejected",
+      "changed": true,
+      "differentPhoto": "blocked",
+      "differentFormat": "blocked",
+      "missingFeet": true
+    },
+    {
+      "device": "phone",
+      "board": "shift",
+      "original": "no new hit",
+      "reloaded": true,
+      "invalid": "rejected",
+      "changed": true,
+      "differentPhoto": "blocked",
+      "differentFormat": "blocked",
+      "missingFeet": true
+    },
+    {
+      "offline": "file URL export",
+      "edition": "c106403d0730ca05"
+    }
+  ]
+}

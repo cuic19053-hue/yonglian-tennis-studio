@@ -31,7 +31,7 @@ export function createStudioServer({ dev = false } = {}) {
         resource = path.slice(1);
       } else if (dev && path === "/node_modules/fflate/esm/browser.js") {
         resource = path.slice(1);
-      } else if (dev && /^\/src\/(?:workspace-(?:store|history)\.js|tennis[\w-]*\.(?:js|css)|assets\/tennis-[\w-]+\.jpg)$/.test(path)) {
+      } else if (dev && /^\/src\/(?:handoff\.js|workspace-(?:store|history)\.js|tennis[\w-]*\.(?:js|css)|assets\/tennis-[\w-]+\.jpg)$/.test(path)) {
         resource = path.slice(1);
       } else {
         res.writeHead(404);

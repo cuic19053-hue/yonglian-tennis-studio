@@ -11,7 +11,7 @@ export const scenarios = {
   serve: "发球：核对挥拍侧手腕、肘部和球拍是否完整入画，记录可见的动作阶段。",
   groundstroke: "底线击球：核对挥拍侧手腕与肘部、双膝和脚步是否可见，记录拍面位置。",
 };
-const expected = {
+export const expected = {
   serve: ["leftShoulder","rightShoulder","leftElbow","rightElbow","leftWrist","rightWrist","leftAnkle","rightAnkle"],
   groundstroke: ["leftElbow","rightElbow","leftWrist","rightWrist","leftHip","rightHip","leftKnee","rightKnee","leftAnkle","rightAnkle"],
 };

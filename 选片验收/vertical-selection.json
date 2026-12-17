@@ -1,0 +1,699 @@
+{
+  "schema": "mt02-shortlist/v1",
+  "group": "demo",
+  "first": "portrait",
+  "strip": "none",
+  "total": 4,
+  "evaluated": 3,
+  "requested": 2,
+  "single": {
+    "key": "B",
+    "name": "B · 收拍",
+    "rework": 0,
+    "margin": 0.10704225352112681
+  },
+  "dual": {
+    "key": "B",
+    "name": "B · 收拍",
+    "rework": 0,
+    "margin": 0.10439971148744466
+  },
+  "split": {
+    "landscape": {
+      "key": "A",
+      "name": "A · 截击",
+      "rework": 1,
+      "margin": 0.10984549356223174
+    },
+    "portrait": {
+      "key": "B",
+      "name": "B · 收拍",
+      "rework": 0,
+      "margin": 0.10704225352112681
+    }
+  },
+  "withoutExtraTitle": null,
+  "next": "复核 B · 收拍 的两版实物与用途许可",
+  "rows": [
+    {
+      "key": "A",
+      "name": "A · 截击",
+      "evidence": {
+        "width": 1200,
+        "height": 1000,
+        "origin": "合成几何",
+        "analysis": "未分析",
+        "subject": null,
+        "jointCount": 0,
+        "lowCount": 0,
+        "threshold": 0.5,
+        "referenceBoxes": 2,
+        "manualBoxes": 0,
+        "credit": "合成演练",
+        "title": "发球观察",
+        "scope": "仅演示"
+      },
+      "views": {
+        "landscape": {
+          "format": "landscape",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1
+          },
+          "window": [
+            {
+              "x": 811,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 932
+            },
+            {
+              "x": 490,
+              "y": 932
+            }
+          ],
+          "placement": {
+            "left": 435.79999999999995,
+            "top": 0,
+            "width": 1118.4,
+            "height": 932
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.46,
+                "top": 0.25,
+                "right": 0.61,
+                "bottom": 0.69
+              },
+              "gaps": {
+                "diagonal": 207.54862292554648,
+                "top": 233,
+                "right": 381.9760000000001,
+                "bottom": 288.9200000000001
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.72,
+                "top": 0.34,
+                "right": 0.86,
+                "bottom": 0.5
+              },
+              "gaps": {
+                "diagonal": 509.79767530990983,
+                "top": 316.88,
+                "right": 102.37599999999998,
+                "bottom": 466
+              },
+              "kind": "racket",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "拍框 · 右边",
+          "clearancePx": 102.37599999999998,
+          "margin": 0.10984549356223174
+        },
+        "portrait": {
+          "format": "portrait",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.55
+          },
+          "window": [
+            {
+              "x": 0,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 934
+            },
+            {
+              "x": 0,
+              "y": 934
+            }
+          ],
+          "placement": {
+            "left": -297,
+            "top": -189.5,
+            "width": 1674,
+            "height": 1395
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.46,
+                "top": 0.25,
+                "right": 0.61,
+                "bottom": 0.69
+              },
+              "gaps": {
+                "left": 473.0400000000001,
+                "top": 77.25,
+                "right": 355.86,
+                "bottom": 160.95000000000005
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.72,
+                "top": 0.34,
+                "right": 0.86,
+                "bottom": 0.5
+              },
+              "gaps": {
+                "left": 908.28,
+                "top": 202.8,
+                "right": -62.63999999999987,
+                "bottom": 426
+              },
+              "kind": "racket",
+              "conflicts": [
+                "右边越界 63 px"
+              ]
+            }
+          ],
+          "reasons": [
+            "拍框 · 右边越界 63 px"
+          ],
+          "nearest": "拍框 · 右边",
+          "clearancePx": -62.63999999999987,
+          "margin": -0.07352112676056323
+        }
+      },
+      "missing": [],
+      "common": [],
+      "rework": 1
+    },
+    {
+      "key": "B",
+      "name": "B · 收拍",
+      "evidence": {
+        "width": 1200,
+        "height": 1000,
+        "origin": "合成几何",
+        "analysis": "未分析",
+        "subject": null,
+        "jointCount": 0,
+        "lowCount": 0,
+        "threshold": 0.5,
+        "referenceBoxes": 2,
+        "manualBoxes": 0,
+        "credit": "合成演练",
+        "title": "发球观察",
+        "scope": "仅演示"
+      },
+      "views": {
+        "landscape": {
+          "format": "landscape",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1
+          },
+          "window": [
+            {
+              "x": 811,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 932
+            },
+            {
+              "x": 490,
+              "y": 932
+            }
+          ],
+          "placement": {
+            "left": 435.79999999999995,
+            "top": 0,
+            "width": 1118.4,
+            "height": 932
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.35,
+                "top": 0.27,
+                "right": 0.52,
+                "bottom": 0.74
+              },
+              "gaps": {
+                "diagonal": 97.30053110629842,
+                "top": 251.64000000000001,
+                "right": 482.63199999999995,
+                "bottom": 242.32000000000005
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.56,
+                "top": 0.4,
+                "right": 0.67,
+                "bottom": 0.57
+              },
+              "gaps": {
+                "diagonal": 358.81780931847896,
+                "top": 372.8,
+                "right": 314.87199999999984,
+                "bottom": 400.76
+              },
+              "kind": "racket",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "主体 · 左斜边",
+          "clearancePx": 97.30053110629842,
+          "margin": 0.10439971148744466
+        },
+        "portrait": {
+          "format": "portrait",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.55
+          },
+          "window": [
+            {
+              "x": 0,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 934
+            },
+            {
+              "x": 0,
+              "y": 934
+            }
+          ],
+          "placement": {
+            "left": -297,
+            "top": -189.5,
+            "width": 1674,
+            "height": 1395
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.35,
+                "top": 0.27,
+                "right": 0.52,
+                "bottom": 0.74
+              },
+              "gaps": {
+                "left": 288.9,
+                "top": 105.15000000000003,
+                "right": 506.52,
+                "bottom": 91.20000000000005
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.56,
+                "top": 0.4,
+                "right": 0.67,
+                "bottom": 0.57
+              },
+              "gaps": {
+                "left": 640.44,
+                "top": 286.5,
+                "right": 255.41999999999985,
+                "bottom": 328.35
+              },
+              "kind": "racket",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "主体 · 下边",
+          "clearancePx": 91.20000000000005,
+          "margin": 0.10704225352112681
+        }
+      },
+      "missing": [],
+      "common": [],
+      "rework": 0
+    },
+    {
+      "key": "C",
+      "name": "C · 反手",
+      "evidence": {
+        "width": 1200,
+        "height": 1000,
+        "origin": "合成几何",
+        "analysis": "未分析",
+        "subject": null,
+        "jointCount": 0,
+        "lowCount": 0,
+        "threshold": 0.5,
+        "referenceBoxes": 2,
+        "manualBoxes": 0,
+        "credit": "合成演练",
+        "title": "发球观察",
+        "scope": "仅演示"
+      },
+      "views": {
+        "landscape": {
+          "format": "landscape",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1
+          },
+          "window": [
+            {
+              "x": 811,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 932
+            },
+            {
+              "x": 490,
+              "y": 932
+            }
+          ],
+          "placement": {
+            "left": 435.79999999999995,
+            "top": 0,
+            "width": 1118.4,
+            "height": 932
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.34,
+                "top": 0.31,
+                "right": 0.48,
+                "bottom": 0.68
+              },
+              "gaps": {
+                "diagonal": 98.86626504383639,
+                "top": 288.92,
+                "right": 527.368,
+                "bottom": 298.24
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.22,
+                "top": 0.32,
+                "right": 0.3,
+                "bottom": 0.46
+              },
+              "gaps": {
+                "diagonal": -24.99123154408398,
+                "top": 298.24,
+                "right": 728.6800000000001,
+                "bottom": 503.28
+              },
+              "kind": "racket",
+              "conflicts": [
+                "左斜边越界 25 px"
+              ]
+            }
+          ],
+          "reasons": [
+            "拍框 · 左斜边越界 25 px"
+          ],
+          "nearest": "拍框 · 左斜边",
+          "clearancePx": -24.99123154408398,
+          "margin": -0.02681462612026178
+        },
+        "portrait": {
+          "format": "portrait",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.55
+          },
+          "window": [
+            {
+              "x": 0,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 934
+            },
+            {
+              "x": 0,
+              "y": 934
+            }
+          ],
+          "placement": {
+            "left": -297,
+            "top": -189.5,
+            "width": 1674,
+            "height": 1395
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.34,
+                "top": 0.31,
+                "right": 0.48,
+                "bottom": 0.68
+              },
+              "gaps": {
+                "left": 272.1600000000001,
+                "top": 160.95,
+                "right": 573.48,
+                "bottom": 174.89999999999998
+              },
+              "kind": "limb",
+              "conflicts": []
+            },
+            {
+              "name": "拍框",
+              "bounds": {
+                "left": 0.22,
+                "top": 0.32,
+                "right": 0.3,
+                "bottom": 0.46
+              },
+              "gaps": {
+                "left": 71.28000000000003,
+                "top": 174.90000000000003,
+                "right": 874.8,
+                "bottom": 481.79999999999995
+              },
+              "kind": "racket",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "拍框 · 左边",
+          "clearancePx": 71.28000000000003,
+          "margin": 0.08366197183098595
+        }
+      },
+      "missing": [],
+      "common": [],
+      "rework": 1
+    },
+    {
+      "key": "D",
+      "name": "D · 缺拍框",
+      "evidence": {
+        "width": 1200,
+        "height": 1000,
+        "origin": "合成几何",
+        "analysis": "未分析",
+        "subject": null,
+        "jointCount": 0,
+        "lowCount": 0,
+        "threshold": 0.5,
+        "referenceBoxes": 1,
+        "manualBoxes": 0,
+        "credit": "合成演练",
+        "title": "发球观察",
+        "scope": "仅演示"
+      },
+      "views": {
+        "landscape": {
+          "format": "landscape",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1
+          },
+          "window": [
+            {
+              "x": 811,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 0
+            },
+            {
+              "x": 1500,
+              "y": 932
+            },
+            {
+              "x": 490,
+              "y": 932
+            }
+          ],
+          "placement": {
+            "left": 435.79999999999995,
+            "top": 0,
+            "width": 1118.4,
+            "height": 932
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.39,
+                "top": 0.22,
+                "right": 0.56,
+                "bottom": 0.69
+              },
+              "gaps": {
+                "diagonal": 124.42290050980901,
+                "top": 205.04,
+                "right": 437.89599999999996,
+                "bottom": 288.9200000000001
+              },
+              "kind": "limb",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "主体 · 左斜边",
+          "clearancePx": 124.42290050980901,
+          "margin": 0.13350096621224142
+        },
+        "portrait": {
+          "format": "portrait",
+          "frame": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.55
+          },
+          "window": [
+            {
+              "x": 0,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 82
+            },
+            {
+              "x": 1080,
+              "y": 934
+            },
+            {
+              "x": 0,
+              "y": 934
+            }
+          ],
+          "placement": {
+            "left": -297,
+            "top": -189.5,
+            "width": 1674,
+            "height": 1395
+          },
+          "reserve": null,
+          "targets": [
+            {
+              "name": "主体",
+              "bounds": {
+                "left": 0.39,
+                "top": 0.22,
+                "right": 0.56,
+                "bottom": 0.69
+              },
+              "gaps": {
+                "left": 355.86,
+                "top": 35.39999999999998,
+                "right": 439.55999999999995,
+                "bottom": 160.95000000000005
+              },
+              "kind": "limb",
+              "conflicts": []
+            }
+          ],
+          "reasons": [],
+          "nearest": "主体 · 上边",
+          "clearancePx": 35.39999999999998,
+          "margin": 0.04154929577464786
+        }
+      },
+      "missing": [
+        "需框选拍框，单点不够"
+      ],
+      "common": [],
+      "rework": null
+    }
+  ],
+  "rule": "按当前取景或未建版的初始取景。净距除以照片窗包围框短边，双版取较小值，越大越优，同分按输入顺序。每个有冲突的版计一次，证据不足和无候选不计零返工。",
+  "coordinates": "范围和点按原片左上归一化，画窗与净距按成片像素。试排标题仅用于选片。",
+  "rights": "仅构图初筛 · 授权未知，未核验用途及肖像许可，不可据此发布",
+  "exportedAt": "2026-12-17T12:06:50.196Z"
+}

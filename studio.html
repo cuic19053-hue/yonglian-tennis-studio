@@ -4,108 +4,373 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#153b34" />
-  <link rel="icon" href="data:," />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2212%22 fill=%22%23c2f65e%22/%3E%3Cpath d=%22M5 2q11 10 0 20M19 2q-11 10 0 20%22 fill=%22none%22 stroke=%22%2311382f%22/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./src/tennis.css" />
   <title>底线制片室 · 网球海报工作台</title>
 </head>
 <body>
-  <header class="mast"><div class="mast-inner">
-    <a class="brand" href="#studio"><i data-icon="ball"></i><span>底线制片室<small>BASELINE STUDIO</small></span></a>
-    <span class="private"><i data-icon="shield"></i> MT02 制片工作区</span>
-  </div></header>
+  <header class="mast">
+    <a class="brand" href="#studio" aria-label="底线制片室">
+      <svg viewBox="0 0 54 40" width="54" height="40" fill="none" aria-hidden="true">
+        <path d="M0 21 15 19 14 22H0ZM4 14 20 11 18 15H4ZM0 29 15 26 17 29Z" fill="currentColor"/>
+        <circle cx="34" cy="20" r="18" fill="currentColor"/>
+        <path d="M21 8c12 0 18 5 23 17a17 17 0 0 0 4 6M18 28c5-7 14-5 17 1l3 9M33 2c5 9 10 11 17 10" stroke="var(--pine)" stroke-width="2.1"/>
+      </svg>
+      <span>底线制片室<small>BASELINE STUDIO</small></span>
+    </a>
+    <h1>网球海报审片</h1>
+    <div class="head-actions">
+      <span class="save-indicator"><i data-icon="save"></i><span id="workspace-status" role="status" aria-live="polite">正在读取工作区…</span></span>
+      <button id="history-toggle" aria-expanded="false" aria-controls="history-panel" aria-label="版本历史" title="版本历史"><i data-icon="history"></i><span>版本历史</span></button>
+      <label class="button upload" for="photo-upload" title="导入授权照片"><i data-icon="upload"></i><span>导入<span class="wide-name">授权照片</span></span>
+        <input id="photo-upload" aria-label="导入授权照片" aria-describedby="storage-info" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" /></label>
+      <button id="export-poster" class="button primary" disabled><i data-icon="download"></i><span>导出<span class="wide-name">海报</span> PNG</span></button>
+    </div>
+  </header>
   <main id="studio">
-    <header class="page-head">
-      <div><p class="kicker"><span></span> MT02 <b>/</b> TENNIS POSTER STUDIO</p>
-        <h1>网球海报工作台</h1>
-        <p class="intro" id="storage-info">使用在线工作区时，导入的原照片和制片进度会存入本项目数据库。保存后可刷新继续审片或打开历史版本。</p></div>
-      <div class="head-actions"><label class="button primary upload" for="photo-upload"><i data-icon="upload"></i> 导入授权照片
-        <input id="photo-upload" aria-describedby="storage-info" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" /></label>
-        <button id="analyze" class="button outline" disabled><i data-icon="scan"></i><span>分析原片</span></button></div>
-    </header>
     <div class="workspace-bar" aria-label="制片工作区">
-      <span id="workspace-status" role="status" aria-live="polite">正在读取工作区…</span>
-      <button id="history-toggle" aria-expanded="false" aria-controls="history-panel">版本历史</button>
       <span id="workspace-note" role="status"></span>
       <button id="save-current" hidden>保存当前制片</button>
+      <button id="return-live" hidden>返回当前稿</button>
     </div>
     <div id="history-panel" class="workspace-bar" hidden>
       <label>历史版本 <select id="history-list"></select></label>
       <button id="open-revision" disabled>打开版本</button>
       <span id="history-status" role="status"></span>
     </div>
-    <p id="notice" role="status" hidden></p>
-    <div class="workspace">
-      <section class="panel preview-panel" aria-labelledby="preview-heading">
-        <div class="panel-head">
-          <div class="tabs" aria-label="工作模式"><button id="edit-tab" aria-pressed="true"><i data-icon="frame"></i>海报编辑</button><button id="review-tab" aria-pressed="false"><i data-icon="scan"></i>原片审片</button></div>
-          <button id="adjust-frame" aria-expanded="false" aria-controls="frame-tools"><i data-icon="sliders"></i><span>调整取景</span></button>
-        </div>
-        <div class="preview-actions">
-          <div class="poster-formats" role="group" aria-labelledby="format-label">
-            <strong id="format-label">成片尺寸</strong>
-            <button type="button" data-format="landscape" aria-pressed="true">横版 3:2 <small>1500 × 1000</small></button>
-            <button type="button" data-format="portrait" aria-pressed="false">竖版 4:5 <small>1080 × 1350</small></button>
+    <div class="workspace" data-mode="edit" data-format="landscape" data-empty>
+      <aside class="navigator" aria-label="候选影像与范围">
+        <div class="candidate-picker">
+          <label class="section-heading" for="candidate"><span><i data-icon="image"></i>候选影像</span><span id="candidate-count" class="mono"></span></label>
+          <div class="pick-launch">
+            <select id="candidate" aria-label="候选影像"><option value="serve">发球 · Ernests Gulbis 实拍样片</option><option value="groundstroke">底线正手 · Andy Murray 实拍样片</option></select>
+            <button id="open-selection" disabled aria-haspopup="dialog" aria-controls="selection-dialog">双版选片</button>
           </div>
-          <button id="view-poster" class="button primary" aria-haspopup="dialog" aria-controls="poster-dialog" disabled>查看成片</button>
+          <p id="candidate-unsaved" class="source-limit" role="status" hidden>导入原片尚未保存，请勿刷新。若保存失败，切回导入照片可重试。</p>
         </div>
-        <h2 class="sr-only" id="preview-heading">海报预览</h2>
-        <div class="mat" id="preview-mat">
-          <canvas id="poster" width="1500" height="1000" aria-label="合成海报预览"></canvas>
-          <div id="proof-frame" hidden><div id="proof-photo" tabindex="0" aria-label="原片标记区，可用方向键移动光标，回车落点">
-            <img id="source-image" alt="当前候选照片完整原片" draggable="false" /><svg id="crop-overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path id="crop-shade" fill-rule="evenodd"/><path id="crop-edge" fill="none" vector-effect="non-scaling-stroke"/></svg><div id="points"></div><span id="cursor" hidden>＋</span>
-          </div></div>
-        </div>
-        <div class="crop-bar"><span id="coverage"></span><label id="mask-switch" hidden><input type="checkbox" id="show-crop" checked /> 标暗成片画外区域</label></div>
-        <section class="frame-tools" id="frame-tools" aria-label="海报取景" hidden>
-          <div class="frame-head"><strong>照片取景</strong><div class="frame-presets"><button id="fit-photo">完整入画</button><button id="fill-photo">填满画窗</button><button id="reset-frame">复位</button></div></div>
-          <div class="sliders">
-            <label>缩放 <output id="zoom-value" for="frame-zoom"></output><input id="frame-zoom" type="range" min="0" max="100" step="1" /></label>
-            <label>水平移图 <output id="x-value" for="frame-x"></output><input id="frame-x" type="range" min="-100" max="100" /></label>
-            <label>垂直移图 <output id="y-value" for="frame-y"></output><input id="frame-y" type="range" min="-100" max="100" /></label>
-          </div><p class="muted" id="drag-help">可直接拖动海报内的照片。完整入画会保留四边。</p>
-        </section>
-        <div class="preview-foot" id="preview-foot"><span><i data-icon="image"></i><b id="photo-label">载入实拍样片…</b></span><span class="preview-state"><span class="format" id="verdict-badge">待人工审片</span><span class="mono" id="dimension">1500 × 1000 PX</span></span></div>
-        <div class="credits"><span id="asset-credit"></span>
-          <label class="field" id="upload-credit-field" hidden>摄影署名与使用许可 <span class="optional">选填 · 最多 72 字</span>
-            <input id="upload-credit" type="text" maxlength="72" placeholder="例如：摄影 王宁 · 经摄影者授权用于本次活动" />
+        <div class="compare-panel">
+          <div class="compare-area">
+            <div class="compare-head"><strong id="compare-label">原片对照</strong><small id="compare-size" class="mono"></small><i data-icon="swap"></i></div>
+            <div class="thumb">
+              <i data-icon="image" id="empty-thumb"></i>
+              <div id="compare-slot" inert>
+                <div id="proof-frame"><div id="proof-photo" tabindex="0" aria-label="原片标记区，可用方向键移动光标，回车落点">
+                  <img id="source-image" alt="当前候选照片完整原片" draggable="false" /><svg id="crop-overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path id="crop-shade" fill-rule="evenodd"/><path id="crop-edge" fill="none" vector-effect="non-scaling-stroke"/></svg>
+                  <div id="regions" aria-hidden="true"></div><div id="points"></div><span id="cursor" hidden>＋</span>
+                </div></div>
+              </div>
+            </div>
+            <button id="swap-focus" title="放大原片" aria-label="放大原片"></button>
+          </div>
+          <div class="credits">
+            <b id="photo-label">载入实拍样片…</b>
+            <span id="asset-credit"></span>
+            <button type="button" id="edit-credit" aria-controls="upload-credit" title="修改成片页脚的署名与许可" hidden>
+              <span class="credit-tag"><i data-icon="edit"></i><span class="sr-only">修改</span>页脚</span>
+              <span id="print-credit"></span>
+            </button>
+          </div>
+          <label class="field" id="upload-credit-field" hidden>摄影署名与使用许可 <span class="optional" id="credit-count">审定前填写</span>
+            <input id="upload-credit" type="text" aria-describedby="credit-count" placeholder="示例　摄影 王宁 · 授权用于本次活动" />
           </label>
         </div>
+        <section class="inspection" aria-labelledby="inspect-heading">
+          <div class="section-heading"><h2 id="inspect-heading"><i data-icon="focus"></i>动作范围</h2><span id="range-source"></span></div>
+          <div id="target-list" aria-label="选择范围查看局部"></div>
+          <button id="detail" hidden aria-haspopup="dialog" aria-controls="detail-dialog" title="放大选中局部">
+            <span class="detail-mat"><canvas id="detail-view" width="320" height="260" role="img" aria-label="选中位置的原片局部"></canvas><i data-icon="zoom"></i></span>
+            <span class="detail-text"><strong id="detail-title"></strong><span id="detail-gap"></span><small id="detail-origin"></small></span>
+          </button>
+          <details id="region-details"><summary>检查各边留白</summary><ul id="region-list"></ul></details>
+        </section>
+        <p id="storage-info"><i data-icon="shield"></i>使用在线工作区时，导入的原照片和制片进度会存入本项目数据库。保存后可刷新继续审片或打开历史版本。</p>
+      </aside>
+
+      <section class="preview-panel" aria-labelledby="preview-heading">
+        <div class="preview-actions">
+          <div class="poster-formats" role="group" aria-labelledby="format-label">
+            <strong id="format-label" class="sr-only">成片尺寸</strong>
+            <button type="button" data-format="landscape" aria-pressed="true"><i data-icon="landscape"></i><span>横版 <small>3:2</small></span><span id="state-landscape">待审</span></button>
+            <button type="button" data-format="portrait" aria-pressed="false"><i data-icon="portrait"></i><span>社交竖版 <small>4:5</small></span><span id="state-portrait">待审</span></button>
+          </div>
+          <div class="view-tools">
+            <button id="toggle-guides" aria-pressed="true" title="显示或隐藏成片辅助线和标记，不影响导出" aria-label="成片辅助线"><i data-icon="eye"></i><span>辅助线</span></button>
+            <button id="view-poster" aria-label="查看成片" title="查看无辅助线成片" aria-haspopup="dialog" aria-controls="poster-dialog" disabled><i data-icon="expand"></i><span>查看成片</span></button>
+          </div>
+        </div>
+        <div class="mat" id="preview-mat">
+          <div id="preview-foot">
+            <h2 id="preview-heading">海报预览</h2><span class="mono" id="dimension">1500 × 1000 PX</span>
+            <strong id="critical" hidden></strong>
+            <span id="verdict-badge" class="format">待人工审片</span>
+          </div>
+          <div id="main-slot">
+            <div id="poster-frame">
+              <canvas id="poster" width="1500" height="1000" tabindex="0" aria-label="合成海报预览，可拖移照片，方向键微调，加减键缩放" aria-describedby="drag-help"></canvas>
+              <div id="poster-layer" aria-hidden="true">
+                <svg id="poster-guides" viewBox="0 0 1500 1000" preserveAspectRatio="none">
+                  <defs><clipPath id="window-clip"><polygon id="window-polygon"/></clipPath></defs>
+                  <polygon id="safe-line"/>
+                  <g id="projected-boxes" clip-path="url(#window-clip)"></g>
+                </svg>
+                <div id="projected-points"></div><div id="edge-pins"></div>
+              </div>
+            </div>
+            <div id="empty-stage">
+              <i data-icon="image"></i><span role="status">正在载入原片…</span>
+              <button id="retry-source" hidden>重新载入工作区</button>
+            </div>
+          </div>
+          <div class="mat-caption">
+            <span id="guide-key"><i class="dash"></i><span>安全线</span><b></b></span>
+            <button id="open-channel" disabled aria-haspopup="dialog" aria-controls="channel-dialog">
+              <svg viewBox="0 0 24 20" width="21" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 4H2v12h5M17 4h5v12h-5"/><rect x="7" y="1" width="10" height="18" rx="1.5"/><path d="M9 15h6"/></svg>渠道校样
+            </button>
+            <span id="drag-help"><i data-icon="move"></i><span></span></span>
+            <span id="print-title"></span>
+          </div>
+        </div>
+        <div class="dock">
+          <div class="dock-row">
+            <div id="zoom-control">
+              <button id="zoom-out" aria-label="缩小照片" title="缩小照片"><i data-icon="minus"></i></button>
+              <input aria-label="缩放照片" id="frame-zoom" type="range" min="0" max="100" step="1" />
+              <button id="zoom-in" aria-label="放大照片" title="放大照片"><i data-icon="plus"></i></button>
+              <output id="zoom-value" for="frame-zoom"></output>
+            </div>
+            <div id="region-tools" hidden>
+              <button id="start-box" aria-pressed="false">框选范围</button>
+              <label id="mask-switch"><input type="checkbox" id="show-crop" checked /> 标暗画外</label>
+              <label><input type="checkbox" id="show-regions" checked /> 显示范围</label>
+            </div>
+            <div class="frame-actions">
+              <button id="undo-frame" aria-label="撤销取景" title="撤销上一次取景" disabled><i data-icon="undo"></i><span>撤销</span></button>
+              <button id="adjust-frame" aria-expanded="false" aria-controls="frame-tools"><i data-icon="sliders"></i><span>调整取景</span></button>
+            </div>
+          </div>
+          <p id="draw-help" role="status"></p>
+          <div class="frame-check" id="frame-check">
+            <i data-icon="frame"></i>
+            <div class="summary-text">
+              <strong id="region-summary" role="status"></strong>
+              <button id="open-detail" aria-haspopup="dialog" aria-controls="detail-dialog" hidden><i data-icon="zoom"></i>局部对照</button>
+              <span id="coverage"></span>
+            </div>
+            <button id="protect-frame" hidden><i data-icon="focus"></i>保留动作范围</button>
+          </div>
+          <p class="source-limit" id="source-limit" hidden></p>
+        </div>
       </section>
-      <section class="panel settings" aria-label="制片工具">
+
+      <aside class="settings" aria-label="制片工具">
+        <nav class="tabs" aria-label="工作模式"><button id="edit-tab" aria-pressed="true"><i data-icon="sliders"></i>海报编辑</button><button id="review-tab" aria-pressed="false"><i data-icon="scan"></i>原片审片</button></nav>
+        <p id="notice" role="status" hidden></p>
+        <div class="inspector">
+          <div id="analysis-banner">
+            <svg class="serve-art" viewBox="0 0 74 78" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 64h62m-48-7h53M5 71h39M32 56l18-5 22 3M57 58l9 7" opacity=".28"/>
+              <path d="M13 34C9 17 20 5 41 5" stroke-dasharray="1 4" stroke-width="1.7" opacity=".65"/>
+              <circle cx="49" cy="5" r="2.1" fill="currentColor"/>
+              <g stroke-width="1.7">
+                <path d="M29 29 19 43 11 40M31 28l8-6 7-11m-17 18 6 15 8 9 4 13m-11-22-4 11-11 8M19 63l-4 1-1-3m32 5 6 2"/>
+                <path d="M30 28 36 42l-5 2-5-12 3-4" fill="currentColor"/>
+                <circle cx="26" cy="23" r="3.8" fill="currentColor"/>
+                <path d="m11 40 2-11m-4-1 2 9 5-8"/>
+                <ellipse cx="13" cy="23" rx="4.7" ry="7.8" transform="rotate(9 13 23)"/>
+              </g>
+              <g fill="white" stroke="none"><circle cx="39" cy="22" r="2.3"/><circle cx="19" cy="43" r="2.3"/><circle cx="43" cy="53" r="2.3"/><circle cx="32" cy="55" r="2.3"/><circle cx="35" cy="44" r="2.3"/></g>
+            </svg>
+            <div><strong>原片姿态</strong><span id="analysis-state">未分析</span></div>
+            <button id="analyze" class="button" disabled><i data-icon="scan"></i><span>分析原片</span></button>
+          </div>
+          <section id="frame-tools" aria-label="海报取景" hidden>
+            <div class="section-heading"><h2>照片取景</h2><button class="link-button" id="reset-frame"><i data-icon="undo"></i>复位</button></div>
+            <div class="frame-presets"><button id="fit-photo">完整入画</button><button id="fill-photo">填满画窗</button></div>
+            <div class="sliders">
+              <label>水平移图 <output id="x-value" for="frame-x"></output><input id="frame-x" type="range" min="-100" max="100" /></label>
+              <label>垂直移图 <output id="y-value" for="frame-y"></output><input id="frame-y" type="range" min="-100" max="100" /></label>
+            </div>
+          </section>
         <div id="edit-tools" class="tool-body">
           <div class="section-heading"><h2>版面设置</h2></div>
-          <label class="field">候选影像<select id="candidate"><option value="serve">发球 · Ernests Gulbis 实拍样片</option><option value="groundstroke">底线正手 · Andy Murray 实拍样片</option></select></label>
-          <label class="field">赛事标题<input id="event-title" type="text" maxlength="32" value="发球观察手记" placeholder="留空隐藏标题" /></label>
+          <label class="field">赛事标题 <span class="optional" id="title-count"></span>
+            <input id="event-title" type="text" aria-describedby="title-count" value="发球观察手记" placeholder="留空隐藏标题" />
+          </label>
           <label class="field">活动日期 <span class="optional">选填</span><input id="event-date" type="date" /></label>
           <fieldset class="palettes"><legend>海报配色</legend><div id="palette-options">
             <button data-palette="court" aria-pressed="true"><i></i>球场绿</button><button data-palette="clay" aria-pressed="false"><i></i>红土橙</button><button data-palette="night" aria-pressed="false"><i></i>夜场蓝</button>
           </div></fieldset>
-          <button id="export-poster" class="button primary wide" disabled><i data-icon="download"></i>导出海报 PNG</button>
         </div>
         <div id="review-tools" class="tool-body" hidden>
-          <div class="section-heading"><h2>原片标记</h2></div>
-          <div class="review-evidence"><div class="evidence-title"><h3 id="evidence-heading">原片姿态证据</h3><span class="format" id="analysis-state">未分析</span></div><p class="muted" id="engine-hint"></p><div id="evidence-body" aria-live="polite" hidden></div><p id="joint-detail" role="status" hidden></p></div>
+          <div class="section-heading"><h2>原片审片</h2><button class="link-button" id="jump-checks">去复核 ↓</button></div>
+          <div class="review-evidence"><div class="evidence-title"><h3 id="evidence-heading">原片姿态证据</h3></div><p class="muted" id="engine-hint"></p><div id="evidence-body" aria-live="polite" hidden></div><p id="joint-detail" role="status" hidden></p></div>
+          <label class="field" id="subject-field" hidden>本次动作主体<select id="subject"></select></label>
           <label class="field">动作场景<select id="scenario"><option value="serve">发球</option><option value="groundstroke">底线击球</option></select></label>
           <p id="scenario-hint" class="muted"></p>
           <fieldset><legend>在原片上添加标记</legend><div class="mark-types"><button data-kind="racket" aria-pressed="true">球拍</button><button data-kind="limb" aria-pressed="false">肢体</button><button data-kind="technique" aria-pressed="false">技术动作</button></div></fieldset>
           <label id="joint-switch" class="joint-switch" hidden><input id="show-joints" type="checkbox" checked /> 显示模型关节点</label>
+          <p id="region-legend"></p>
           <p id="marker-help" class="muted">点选照片落点，选择已有标记可修改或移除。</p>
           <div id="marker-editor" hidden><label class="field"><span id="marker-name"></span><input id="marker-note" maxlength="250" placeholder="记录该位置的可见细节" /></label>
-            <div class="actions"><button id="move-marker">重新定位</button><button id="delete-marker">移除</button><button id="finish-marker">完成标记</button></div></div>
-          <label class="field">审片意见<textarea id="review-comment" maxlength="1200" rows="2" placeholder="记录发布前需要保留或修改的细节"></textarea></label>
-          <div class="decisions"><button id="pass">人工确认通过</button><button id="reject">退回修改</button></div>
+            <div class="actions"><button id="move-marker">重新定位</button><button id="bound-marker">补画范围</button><button id="delete-marker">移除</button><button id="finish-marker">完成标记</button></div></div>
+          <section class="checklist" id="checks" tabindex="-1" aria-labelledby="check-title">
+            <div class="section-heading"><h2 id="check-title">当前版复核</h2><button id="check-preview" class="link-button">核对成片</button></div>
+            <label class="source-check"><input type="checkbox" id="source-incomplete"/> 原片缺少拍框或肢体，需换图</label>
+            <label class="field">本次用途与许可范围 <span class="optional">横竖版共用</span>
+              <textarea id="usage-scope" rows="2" placeholder="填写渠道、用途、期限或许可记录编号"></textarea>
+            </label>
+            <div class="audit" aria-live="polite">
+              <strong id="check-status"></strong>
+              <ul id="blockers"></ul><ul id="warnings"></ul>
+              <button id="fix-next" hidden></button>
+            </div>
+            <label class="field" id="correction-field" hidden>定位有误时填写人工复核依据
+              <textarea id="pose-correction" maxlength="300" rows="2" placeholder="具体关节、实际位置与成片边界。真实裁切请改取景或换图。"></textarea>
+            </label>
+            <label><input type="checkbox" id="check-action"/> 已逐边核对原片与本版的拍框、手脚和动作，已查看异常定位</label>
+            <label><input type="checkbox" id="check-rights"/> 已核对成片标题、署名和本次用途的许可依据</label>
+            <label class="field">本版审片意见<textarea id="review-comment" maxlength="1200" rows="2" placeholder="退修位置、修改要求或审定理由"></textarea></label>
+            <div class="decisions"><button id="pass" disabled>人工确认通过</button><button id="reject">退回修改</button></div>
+          </section>
           <button id="export-review" class="button subtle wide"><i data-icon="download"></i>下载审片记录 JSON</button>
         </div>
         <section id="delivery-panel" aria-labelledby="delivery-heading">
           <div><h2 id="delivery-heading">制片交付</h2><strong id="delivery-state">审片稿</strong></div>
-          <p>成片 PNG、中文审片单和标记数据随包交付。</p>
+          <p id="delivery-summary"></p>
+          <div class="rights-line"><i data-icon="shield"></i><span id="rights-state">用途许可待人工核对</span></div>
+          <p id="edition-id"></p>
+          <button class="link-button" id="open-checks">查看审片依据</button>
           <button id="export-package" class="button wide" disabled><i data-icon="download"></i>下载交付包 ZIP</button>
+          <button id="export-both" class="button wide" disabled>下载双版审定包</button>
+          <p id="both-hint">两版都审定后，可一起下载。</p>
           <small id="delivery-message" role="status"></small>
+          <details class="verify">
+            <summary>核对已下载的 PNG 与 JSON</summary>
+            <p>选同一版的两个文件，可加选原片核对来源。仅本机读取，不替换候选图，不验证身份或授权。</p>
+            <label class="field">海报 PNG<input type="file" id="verify-png" accept=".png,image/png" /></label>
+            <label class="field">审片记录 JSON<input type="file" id="verify-json" accept=".json,application/json" /></label>
+            <label class="field">对照原片 <span class="optional">可选 · JPG 或 PNG</span><input type="file" id="verify-original" accept=".jpg,.jpeg,.png,image/jpeg,image/png" /></label>
+            <button id="clear-original" class="link-button" hidden>移除对照原片</button>
+            <output id="verify-result" role="status"></output>
+          </details>
         </section>
-      </section>
+        </div>
+      </aside>
     </div>
-
   </main>
+  <dialog id="channel-dialog" aria-labelledby="channel-heading">
+    <header class="ch-header">
+      <div><h2 id="channel-heading">渠道校样</h2><span id="channel-id" class="mono"></span></div>
+      <form method="dialog"><button aria-label="关闭渠道校样">返回工作台 ×</button></form>
+    </header>
+    <div id="channel-status" role="status"></div>
+    <section id="channel-body" hidden>
+      <div class="ch-controls">
+        <label>投放画幅<select id="channel-target"></select></label>
+        <label>底栏遮挡<input id="channel-bar" type="range" min="0" max="30" value="0" /><output id="channel-percent" for="channel-bar">0%</output></label>
+        <label><input id="channel-pad" type="checkbox" checked/>允许补边</label>
+        <button id="channel-reset">复位</button>
+      </div>
+      <div class="ch-grid">
+        <div class="ch-compare">
+          <div id="channel-priority"></div>
+          <div class="ch-pair">
+            <figure><figcaption><span>01　居中铺满</span><strong id="channel-before"></strong></figcaption>
+              <div class="ch-mat"><div class="ch-view"><div class="ch-paper"><canvas aria-label="渠道居中铺满模拟"></canvas><div class="ch-frame"></div></div><div class="ch-overlay"></div><div class="ch-arrows"></div></div></div>
+            </figure>
+            <figure><figcaption><span id="channel-mode"></span><strong id="channel-after"></strong></figcaption>
+              <div class="ch-mat"><div class="ch-view"><div class="ch-paper"><canvas aria-label="当前建议的渠道模拟"></canvas><div class="ch-frame"></div></div><div class="ch-overlay"></div><div class="ch-arrows"></div></div></div>
+            </figure>
+          </div>
+          <div class="ch-verdict" role="status">
+            <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h42v36H3zM16 6v36m16-36v36M16 24h16M3 12h13m16 24h13"/><circle cx="32" cy="15" r="6" fill="var(--lime)" stroke="var(--pine)"/><path d="M29 10q0 6 8 6" stroke="var(--pine)"/></svg>
+            <div><h3 id="channel-result"></h3><p id="channel-next"></p></div>
+          </div>
+          <p id="channel-change" hidden></p>
+        </div>
+        <aside class="ch-audit">
+          <h3>逐项核对 <small>点选定位 · 单位 px</small></h3>
+          <div class="ch-cols"><span>保护对象</span><span>居中铺满</span><span>调整后</span></div>
+          <div id="channel-list"></div>
+          <p id="channel-focus"></p>
+          <button type="button" id="channel-margin">复核安全边距</button>
+          <button id="channel-inspect" aria-haspopup="dialog" aria-controls="channel-loupe">原大对照</button>
+          <details><summary>裁切计算与取证范围</summary><p id="channel-math"></p></details>
+        </aside>
+      </div>
+      <div class="ch-source">
+        <div><b id="channel-parent"></b><p id="channel-issues"></p></div>
+        <div><b>渠道用途待确认</b><p id="channel-rights"></p></div>
+      </div>
+      <footer>
+        <p>仅模拟整张海报的二次裁切。校样不授予发布许可。</p>
+        <input hidden type="file" id="channel-file" accept="application/json,.json"/>
+        <button id="channel-import">载入渠道单</button>
+        <button id="channel-export"><i data-icon="download"></i>下载校样包 ZIP</button>
+      </footer>
+    </section>
+  </dialog>
+  <dialog id="channel-loupe" aria-labelledby="channel-loupe-title">
+    <header class="ch-header"><h2 id="channel-loupe-title">原大对照</h2><form method="dialog"><button>关闭 ×</button></form></header>
+    <div class="ch-controls">
+      <button id="channel-a">居中铺满</button><button id="channel-b">调整后</button>
+      <span>1 渠道像素对应 1 CSS 像素，可滚动查看。</span>
+    </div>
+    <div id="channel-scroll" tabindex="0" role="region" aria-label="滚动查看原大校样"><canvas></canvas></div>
+    <p id="channel-caption" role="status"></p>
+  </dialog>
+  <dialog id="selection-dialog" aria-labelledby="selection-title">
+    <header class="pick-header">
+      <h2 id="selection-title"><i data-icon="image"></i> 双版选片</h2>
+      <button id="selection-export" disabled><i data-icon="download"></i>选片单 JSON</button>
+      <form method="dialog"><button autofocus>关闭</button></form>
+    </header>
+    <div class="pick-body">
+      <div class="pick-controls">
+        <label>比较范围<select id="selection-group">
+          <option value="live">工作台候选</option><option value="imports">仅导入和留片</option>
+          <option value="demo">合成演练</option><option value="counter">反例 · 分片</option>
+        </select></label>
+        <label>单版先看<select id="selection-first"><option value="landscape">横版</option><option value="portrait">竖版</option></select></label>
+        <label>标题区<select id="selection-strip">
+          <option value="none">原版 · 图文分区</option><option value="right">右侧加留 20%</option><option value="top">顶部加留 20%</option>
+        </select></label>
+      </div>
+      <p id="selection-status" role="status"></p>
+      <div id="selection-content" hidden>
+        <div class="pick-summary" aria-live="polite">
+          <section><small id="selection-baseline"></small><strong id="selection-single"></strong></section>
+          <section><small>同片交两版</small><strong id="selection-dual"></strong></section>
+        </div>
+        <p id="selection-next"></p>
+        <div class="pick-legend"><span id="selection-count"></span><span>蓝 · 主体　黄 · 拍框　红 · 冲突</span></div>
+        <div id="selection-rows"></div>
+        <p class="muted" id="selection-note"></p>
+        <details class="pick-info"><summary>怎样计算返工和余量？</summary>
+          <p id="selection-rule"></p>
+          <p>标题加留按照片窗包围框的宽或高试排，不改动原稿、PNG 或审片结论。看完整动作还需逐版目视复核，单点不能证明拍框完整。</p>
+        </details>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="detail-dialog" aria-labelledby="detail-heading">
+    <header class="section-heading">
+      <h2 id="detail-heading"><i data-icon="zoom"></i>局部对照</h2>
+      <form method="dialog"><button autofocus aria-label="关闭局部对照">关闭</button></form>
+    </header>
+    <div class="lens-info" aria-live="polite">
+      <strong id="lens-name"></strong><span id="lens-state"></span><span id="lens-position"></span>
+    </div>
+    <div class="lens-pair">
+      <figure><figcaption>原片局部 <span id="lens-source"></span></figcaption><canvas id="lens-original" width="600" height="390" role="img" aria-label="原片未裁切局部"></canvas></figure>
+      <figure><figcaption>成片局部 <span id="lens-format"></span></figcaption><canvas id="lens-output" width="600" height="390" role="img" aria-label="当前成片无辅助线局部"></canvas></figure>
+    </div>
+    <p class="muted">两图按同一位置和比例对齐，格纹表示图像边界以外。请目视核对完整动作，单点不能证明拍框完整。</p>
+    <footer>
+      <button id="lens-prev">上一处</button><span class="mono" id="lens-count"></span><button id="lens-next">下一处</button>
+      <button id="lens-protect">保留动作范围</button>
+    </footer>
+  </dialog>
   <dialog id="poster-dialog" aria-labelledby="large-heading">
     <header class="large-head">
       <h2 id="large-heading">成片预览</h2><span id="large-dimension"></span>
