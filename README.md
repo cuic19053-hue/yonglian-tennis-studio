@@ -2,6 +2,18 @@
 
 [永联黑客松 · 19 项目录](https://github.com/cuic19053-hue/yonglian-ai-hackathon#projects) · [启动与演示](启动说明.md)
 
+## 演示视频
+
+**[▶ 观看演示 · 01:13](https://raw.githubusercontent.com/cuic19053-hue/yonglian-tennis-studio/main/media/demo.mp4)**　署名没出画，场边屏就能用吗？
+
+[![点击观看 19 底线制片室·网球海报审片 的演示视频](media/cover.jpg)](https://raw.githubusercontent.com/cuic19053-hue/yonglian-tennis-studio/main/media/demo.mp4)
+
+00:00 检查裁切　·　00:29 核对边距　·　00:53 试出上限
+
+1080p · 中文合成旁白与字幕 · 合成业务样例　[视频文件](https://github.com/cuic19053-hue/yonglian-tennis-studio/blob/main/media/demo.mp4) · [SRT 字幕](media/demo.zh-CN.srt)
+
+## 动手试算
+
 **19 · 署名没出画，是否留足安全边距**　打开项目后按 Alt + T。把四边留白从 16 提到 24 像素，检查保护区是否仍能完整容纳。
 
 合成样例核对　示例初始须上移 16 像素。两侧各留 24 像素后高度不足 8 像素，需缩放或改版。试算可导出并在本机复算，不改写业务单据。
